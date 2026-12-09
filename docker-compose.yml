@@ -1,0 +1,47 @@
+# Full "enterprise" stack: Postgres ERP + ShipTrack SOAP service + MCP server (HTTP).
+#   docker compose up --build
+#   curl http://localhost:8000/healthz
+services:
+  orion-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: orion
+      POSTGRES_PASSWORD: orion
+      POSTGRES_DB: orion
+    ports: ["5433:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U orion"]
+      interval: 2s
+      retries: 20
+
+  seed:
+    build: .
+    command: ["seed", "--erp-url", "postgresql+psycopg://orion:orion@orion-db:5432/orion"]
+    depends_on:
+      orion-db: { condition: service_healthy }
+    restart: "no"
+
+  shiptrack:
+    build: .
+    command: ["simulate", "shiptrack", "--host", "0.0.0.0", "--port", "8081"]
+    environment:
+      LB_SHIPTRACK_USER: MCPBRIDGE
+      LB_SHIPTRACK_PASSWORD: change-me-2003
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8081/health')"]
+      interval: 3s
+      retries: 10
+
+  mcp:
+    build: .
+    ports: ["8000:8000"]
+    environment:
+      LB_CONFIG: /app/config/demo.yaml
+      LB_ERP_URL: postgresql+psycopg://orion:orion@orion-db:5432/orion
+      LB_SHIPTRACK_URL: http://shiptrack:8081/ShipTrack/Service.asmx
+      LB_SHIPTRACK_USER: MCPBRIDGE
+      LB_SHIPTRACK_PASSWORD: change-me-2003
+      LB_ALLOWED_ORIGINS: http://localhost:6274
+    depends_on:
+      seed: { condition: service_completed_successfully }
+      shiptrack: { condition: service_healthy }

@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: orion
+          POSTGRES_PASSWORD: orion
+          POSTGRES_DB: orion
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U orion" --health-interval 2s --health-retries 20
+    env:
+      LB_TEST_POSTGRES_URL: postgresql+psycopg://orion:orion@localhost:5432/orion
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen
+      - name: Unit + integration tests (SQLite and Postgres), official MCP SDK client
+        run: uv run pytest --cov --cov-report=term --cov-report=xml -q
+      - name: Coverage summary
+        run: |
+          uv run coverage report --format=markdown >> "$GITHUB_STEP_SUMMARY"
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start full stack (Postgres + SOAP simulator + MCP server)
+        run: docker compose up --build -d --wait mcp
+      - name: Smoke test over HTTP
+        run: |
+          curl -fsS localhost:8000/healthz
+          code=$(curl -s -o /dev/null -w "%{http_code}" -X POST localhost:8000/mcp -d '{}')
+          test "$code" = "401"
+          curl -fsS -H "Authorization: Bearer demo-finance-key" -H "Content-Type: application/json" \
+            -H "Accept: application/json, text/event-stream" localhost:8000/mcp \
+            -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"ci"}}}'
+      - if: failure()
+        run: docker compose logs

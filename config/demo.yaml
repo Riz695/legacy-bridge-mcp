@@ -1,0 +1,25 @@
+# Demo configuration for the HTTP transport.
+#
+# Only SHA-256 hashes of API keys live here. The matching demo keys are
+#   demo-analyst-key, demo-finance-key, demo-admin-key
+# They exist for local demos only. For a real deployment generate keys with
+#   legacy-bridge new-key
+# and keep this file in your secrets manager.
+
+api_keys:
+  - name: ann.analyst
+    role: analyst
+    sha256: ba041bbd3d5f84055d10645d916eeace5ad28692224918c320e627f95bccbd3b
+  - name: fred.finance
+    role: finance
+    sha256: 554880fc3173cb35803024dfe2846a5774b6dd6f7af7e5523324daa3933a8172
+  - name: root.admin
+    role: admin
+    sha256: ac5bb3526d3be432ba19fb1fc0712d350c160bd2169cd24401c9fcaeaac2d860
+
+# Optional: override the built-in roles (analyst, finance, admin).
+# roles:
+#   ops:
+#     tools: [erp_low_stock, erp_describe_table, shipping_track]
+#     tables: [ITEM_MST, ORD_HDR]
+#     see_compensation: false

@@ -1,0 +1,12 @@
+.venv
+.git
+**/__pycache__
+.pytest_cache
+.ruff_cache
+legacy_systems/erp/erp.db
+legacy_systems/soap_mock/shipments.json
+demo/output
+demo/.work
+benchmarks/.work
+docs
+tests
