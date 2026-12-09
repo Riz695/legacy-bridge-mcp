@@ -27,7 +27,7 @@ from pathlib import Path
 import httpx
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import ground_truth as gt  # noqa: E402
+import ground_truth as gt
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "demo" / "transcripts"
@@ -129,26 +129,46 @@ def parse_transcript(path: Path) -> dict:
     for line in path.read_text().splitlines():
         e = json.loads(line)
         if e.get("type") == "system" and e.get("subtype") == "init":
-            init = {"mcp_servers": e.get("mcp_servers"), "tools": e.get("tools"), "model": e.get("model")}
+            init = {
+                "mcp_servers": e.get("mcp_servers"),
+                "tools": e.get("tools"),
+                "model": e.get("model"),
+            }
         elif e.get("type") == "assistant":
             for c in e["message"]["content"]:
                 if c["type"] == "text" and c["text"].strip():
                     steps.append({"kind": "text", "text": c["text"]})
                 elif c["type"] == "tool_use":
-                    step = {"kind": "tool", "name": c["name"], "input": c["input"], "result": None, "is_error": False}
+                    step = {
+                        "kind": "tool",
+                        "name": c["name"],
+                        "input": c["input"],
+                        "result": None,
+                        "is_error": False,
+                    }
                     pending[c["id"]] = step
                     steps.append(step)
         elif e.get("type") == "user":
             for c in e["message"]["content"]:
-                if isinstance(c, dict) and c.get("type") == "tool_result" and c.get("tool_use_id") in pending:
+                if (
+                    isinstance(c, dict)
+                    and c.get("type") == "tool_result"
+                    and c.get("tool_use_id") in pending
+                ):
                     content = c.get("content")
                     if isinstance(content, list):
-                        content = "\n".join(x.get("text", "") for x in content if isinstance(x, dict))
+                        content = "\n".join(
+                            x.get("text", "") for x in content if isinstance(x, dict)
+                        )
                     pending[c["tool_use_id"]]["result"] = content
                     pending[c["tool_use_id"]]["is_error"] = bool(c.get("is_error"))
         elif e.get("type") == "result":
-            final = {"answer": e.get("result", ""), "duration_ms": e.get("duration_ms"),
-                     "cost_usd": e.get("total_cost_usd"), "turns": e.get("num_turns")}
+            final = {
+                "answer": e.get("result", ""),
+                "duration_ms": e.get("duration_ms"),
+                "cost_usd": e.get("total_cost_usd"),
+                "turns": e.get("num_turns"),
+            }
     return {"init": init, "steps": steps, "final": final}
 
 
@@ -176,23 +196,43 @@ def run(scenario: dict) -> dict:
     (work / "mcp.json").write_text(json.dumps(config, indent=2))
     transcript = OUT / f"{sid}.jsonl"
     cmd = [
-        "claude", "-p", scenario["question"],
-        "--mcp-config", "mcp.json", "--strict-mcp-config",
-        "--tools", "",  # no built-in tools: data can only come from legacy-bridge
-        "--allowedTools", "mcp__legacy-bridge__*",
-        "--setting-sources", "",
-        "--output-format", "stream-json", "--verbose",
+        "claude",
+        "-p",
+        scenario["question"],
+        "--mcp-config",
+        "mcp.json",
+        "--strict-mcp-config",
+        "--tools",
+        "",  # no built-in tools: data can only come from legacy-bridge
+        "--allowedTools",
+        "mcp__legacy-bridge__*",
+        "--setting-sources",
+        "",
+        "--output-format",
+        "stream-json",
+        "--verbose",
     ]
     with transcript.open("w") as fh:
-        subprocess.run(cmd, cwd=work, stdin=subprocess.DEVNULL, stdout=fh, stderr=subprocess.DEVNULL,
-                       check=True, timeout=600)
+        subprocess.run(
+            cmd,
+            cwd=work,
+            stdin=subprocess.DEVNULL,
+            stdout=fh,
+            stderr=subprocess.DEVNULL,
+            check=True,
+            timeout=600,
+        )
     data = parse_transcript(transcript)
     truth = scenario["truth"]()
     ok = gt.check(data["final"]["answer"], truth)
-    server_events = [json.loads(x) for x in server_log.read_text().splitlines()] if server_log.exists() else []
+    server_events = (
+        [json.loads(x) for x in server_log.read_text().splitlines()] if server_log.exists() else []
+    )
     return {
         **{k: scenario[k] for k in ("id", "role", "user", "title", "system", "question")},
-        "command": "claude -p \"" + scenario["question"] + "\" --mcp-config mcp.json --strict-mcp-config --tools \"\"",
+        "command": 'claude -p "'
+        + scenario["question"]
+        + '" --mcp-config mcp.json --strict-mcp-config --tools ""',
         "mcp_config": config,
         **data,
         "server_log": server_events,
@@ -212,11 +252,16 @@ def main() -> None:
         for scenario in SCENARIOS:
             if wanted and scenario["id"] not in wanted:
                 continue
-            print(f"== {scenario['id']} ({scenario['role']}): {scenario['question'][:70]}...", flush=True)
+            print(
+                f"== {scenario['id']} ({scenario['role']}): {scenario['question'][:70]}...",
+                flush=True,
+            )
             result = run(scenario)
             existing[scenario["id"]] = result
             tools = [s["name"].split("__")[-1] for s in result["steps"] if s["kind"] == "tool"]
-            print(f"   tools={tools} cost=${result['final'].get('cost_usd') or 0:.3f} verified={result['verified']}")
+            print(
+                f"   tools={tools} cost=${result['final'].get('cost_usd') or 0:.3f} verified={result['verified']}"
+            )
             for f in result["facts"]:
                 print(f"     {'OK ' if f['found'] else 'MISS'} {f['label']}")
     finally:

@@ -113,3 +113,16 @@ async def test_copybook_resource_is_readable(make_session):
         }
     )
     assert "PIC 9(6)" in resp["result"]["contents"][0]["text"]
+
+
+async def test_lookup_whole_department_without_search_term(make_session, payroll):
+    s, _ = await make_session("analyst")
+    out = (await call(s, "hr_employee_lookup", {"department": "FINC"}))["structuredContent"]
+    expected = [r for r in payroll.records() if r["DEPT-CD"] == "FINC"]
+    assert out["match_count"] == len(expected)
+
+
+async def test_lookup_needs_query_or_department(make_session):
+    s, _ = await make_session("analyst")
+    res = await call(s, "hr_employee_lookup", {})
+    assert res["isError"]

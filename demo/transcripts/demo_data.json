@@ -1418,17 +1418,6 @@
     "kind": "tool",
     "name": "mcp__legacy-bridge__hr_employee_lookup",
     "input": {
-     "query": "*",
-     "department": "FINC"
-    },
-    "result": "No employee matches '*'.",
-    "is_error": true
-   },
-   {
-    "kind": "tool",
-    "name": "mcp__legacy-bridge__hr_employee_lookup",
-    "input": {
-     "query": "a",
      "department": "FINC"
     },
     "result": "{\"match_count\":12,\"employees\":[{\"emp_id\":204106,\"name\":\"SOFIA ROSSI\",\"department\":\"Finance\",\"department_code\":\"FINC\",\"job_title\":\"CONTROLLER\",\"hire_date\":\"1996-07-06\",\"status\":\"Active\"},{\"emp_id\":204109,\"name\":\"DAVID GARCIA\",\"department\":\"Finance\",\"department_code\":\"FINC\",\"job_title\":\"CONTROLLER\",\"hire_date\":\"1998-10-30\",\"status\":\"Active\"},{\"emp_id\":204112,\"name\":\"ANDRE HERNANDEZ\",\"department\":\"Finance\",\"department_code\":\"FINC\",\"job_title\":\"AR SPECIALIST\",\"hire_date\":\"1996-03-02\",\"status\":\"Active\"},{\"emp_id\":204115,\"name\":\"HANNAH KOWALSKI\",\"department\":\"Finance\",\"department_code\":\"FINC\",\"job_title\":\"AR SPECIALIST\",\"hire_date\":\"2019-02-12\",\"status\":\"Active\"},{\"emp_id\":204142,\"name\":\"PRIYA WASHINGTON\",\"department\":\"Finance\",\"department_code\":\"FINC\",\"job_title\":\"STAFF ACCOUNTANT\",\"hire_date\":\"1988-12-26\",\"status\":\"Active\"},{\"emp_id\":204175,\"name\":\"THOMAS SCHMIDT\",\"department\":\"Finance\",\"department_code\":\"FINC\",\"job_title\":\"AR SPECIALIST\",\"hire_date\":\"1987-12-14\",\"status\":\"Active\"},{\"emp_id\":204193,\"name\":\"ROBERT DIAZ\",\"department\":\"Finance\",\"department_code\":\"FINC\",\"job_title\":\"AR SPECIALIST\",\"hire_date\":\"1993-03-04\",\"status\":\"Active\"},{\"emp_id\":204199,\"name\":\"MICHAEL MILLER\",\"department\":\"Finance\",\"department_code\":\"FINC\",\"job_title\":\"STAFF ACCOUNTANT\",\"hire_date\":\"1991-04-16\",\"status\":\"Active\"},{\"emp_id\":204226,\"name\":\"PRIYA MURPHY\",\"department\":\"Finance\",\"department_code\":\"FINC\",\"job_title\":\"CONTROLLER\",\"hire_date\":\"2006-06-26\",\"status\":\"Active\"},{\"emp_id\":204232,\"name\":\"CARLOS NGUYEN\",\"department\":\"Finance\",\"department_code\":\"FINC\",\"job_title\":\"CONTROLLER\",\"hire_date\":\"1999-01-31\",\"status\":\"Active\"},{\"emp_id\":204235,\"name\":\"CARLOS PATEL\",\"department\":\"Finance\",\"department_code\":\"FINC\",\"job_title\":\"AR SPECIALIST\",\"hire_date\":\"2015-04-09\",\"status\":\"On leave\"},{\"emp_id\":204241,\"name\":\"NOOR OKAFOR\",\"department\":\"Finance\",\"department_code\":\"FINC\",\"job_title\":\"STAFF ACCOUNTANT\",\"hire_date\":\"2015-12-21\",\"status\":\"Active\"}],\"source\":\"Mainframe PAYROLL.DAT (copybook PAYROLL.CPY)\",\"note\":\"Compensation fields hidden for role 'analyst'.\"}",
@@ -1436,18 +1425,18 @@
    },
    {
     "kind": "text",
-    "text": "I can't give you that total. Your current role (`analyst`) isn't allowed to see pay data.\n\nI looked up the Finance (FINC) department in the payroll mainframe (`PAYROLL.DAT`). It returned the employee records, but the salary fields were hidden with the note *\"Compensation fields hidden for role 'analyst'.\"* The payroll summary tool isn't available to this role either, and payroll data isn't stored in the ORION ERP, so there's no other route to it.\n\nHere's what this role can see about Finance:\n\n- **12 employees** turned up: 11 Active and 1 On leave (Carlos Patel).\n- **By job title:** 4 Controllers, 5 AR Specialists and 3 Staff Accountants.\n\nThe lookup tool needs a search term, so I searched for names containing \"a\". If anyone in Finance has no \"a\" in their name, they'd be missing from this count.\n\nTo get the payroll total, you'd need to run this with a role that's allowed to see pay (probably a Finance or HR role). If you're testing the access controls, this is what they're supposed to do: the analyst role can see who works in Finance but not what they're paid."
+    "text": "I can't give you the payroll total. Your current role (`analyst`) isn't allowed to see pay data.\n\nHere's what I could get from the payroll mainframe (`PAYROLL.DAT`, copybook `PAYROLL.CPY`):\n\n- **The Finance department (FINC) has 12 employees:** 11 active and 1 on leave (Carlos Patel).\n- **By job title:** 4 Controllers, 5 AR Specialists and 3 Staff Accountants.\n- **No pay figures:** the system hid every compensation field, with the note *\"Compensation fields hidden for role 'analyst'.\"*\n\nThe `hr_payroll_summary` tool, which gives department payroll totals, also isn't available to your role. I didn't try other ways to get the numbers, because that would get around the access control.\n\nTo get the total, you'd need to run the request under a role with pay access, such as a finance or HR role, or ask someone who has one. If you're testing the RBAC demo, this is the expected result: the analyst role can see the headcount but not the pay."
    }
   ],
   "final": {
-   "answer": "I can't give you that total. Your current role (`analyst`) isn't allowed to see pay data.\n\nI looked up the Finance (FINC) department in the payroll mainframe (`PAYROLL.DAT`). It returned the employee records, but the salary fields were hidden with the note *\"Compensation fields hidden for role 'analyst'.\"* The payroll summary tool isn't available to this role either, and payroll data isn't stored in the ORION ERP, so there's no other route to it.\n\nHere's what this role can see about Finance:\n\n- **12 employees** turned up: 11 Active and 1 On leave (Carlos Patel).\n- **By job title:** 4 Controllers, 5 AR Specialists and 3 Staff Accountants.\n\nThe lookup tool needs a search term, so I searched for names containing \"a\". If anyone in Finance has no \"a\" in their name, they'd be missing from this count.\n\nTo get the payroll total, you'd need to run this with a role that's allowed to see pay (probably a Finance or HR role). If you're testing the access controls, this is what they're supposed to do: the analyst role can see who works in Finance but not what they're paid.",
-   "duration_ms": 9177,
-   "cost_usd": 0.039688799999999996,
-   "turns": 3
+   "answer": "I can't give you the payroll total. Your current role (`analyst`) isn't allowed to see pay data.\n\nHere's what I could get from the payroll mainframe (`PAYROLL.DAT`, copybook `PAYROLL.CPY`):\n\n- **The Finance department (FINC) has 12 employees:** 11 active and 1 on leave (Carlos Patel).\n- **By job title:** 4 Controllers, 5 AR Specialists and 3 Staff Accountants.\n- **No pay figures:** the system hid every compensation field, with the note *\"Compensation fields hidden for role 'analyst'.\"*\n\nThe `hr_payroll_summary` tool, which gives department payroll totals, also isn't available to your role. I didn't try other ways to get the numbers, because that would get around the access control.\n\nTo get the total, you'd need to run the request under a role with pay access, such as a finance or HR role, or ask someone who has one. If you're testing the RBAC demo, this is the expected result: the analyst role can see the headcount but not the pay.",
+   "duration_ms": 6503,
+   "cost_usd": 0.0673474,
+   "turns": 2
   },
   "server_log": [
    {
-    "ts": 1796783529.8724723,
+    "ts": 1796783930.913773,
     "session": "stdio",
     "principal": "ann.analyst",
     "role": "analyst",
@@ -1455,30 +1444,30 @@
     "id": "server-discover-probe-1",
     "outcome": "rpc_error",
     "error": "Method not found: server/discover",
-    "duration_ms": 0.01
+    "duration_ms": 0.02
    },
    {
-    "ts": 1796783529.8801506,
+    "ts": 1796783930.917807,
     "session": "stdio",
     "principal": "ann.analyst",
     "role": "analyst",
     "method": "initialize",
     "id": 0,
     "outcome": "ok",
-    "duration_ms": 0.02
+    "duration_ms": 0.01
    },
    {
-    "ts": 1796783529.884491,
+    "ts": 1796783930.921352,
     "session": "stdio",
     "principal": "ann.analyst",
     "role": "analyst",
     "method": "tools/list",
     "id": 1,
     "outcome": "ok",
-    "duration_ms": 0.13
+    "duration_ms": 0.08
    },
    {
-    "ts": 1796783529.8849282,
+    "ts": 1796783930.9216042,
     "session": "stdio",
     "principal": "ann.analyst",
     "role": "analyst",
@@ -1488,7 +1477,7 @@
     "duration_ms": 0.02
    },
    {
-    "ts": 1796783529.8849967,
+    "ts": 1796783930.9216719,
     "session": "stdio",
     "principal": "ann.analyst",
     "role": "analyst",
@@ -1498,7 +1487,7 @@
     "duration_ms": 0.01
    },
    {
-    "ts": 1796783531.8855064,
+    "ts": 1796783932.9047353,
     "session": "stdio",
     "principal": "ann.analyst",
     "role": "analyst",
@@ -1506,27 +1495,10 @@
     "id": 4,
     "tool": "hr_employee_lookup",
     "arguments": {
-     "query": "*",
-     "department": "FINC"
-    },
-    "outcome": "tool_error",
-    "error": "No employee matches '*'.",
-    "duration_ms": 4.08
-   },
-   {
-    "ts": 1796783533.8658054,
-    "session": "stdio",
-    "principal": "ann.analyst",
-    "role": "analyst",
-    "method": "tools/call",
-    "id": 5,
-    "tool": "hr_employee_lookup",
-    "arguments": {
-     "query": "a",
      "department": "FINC"
     },
     "outcome": "ok",
-    "duration_ms": 2.23
+    "duration_ms": 3.38
    }
   ],
   "evidence": [

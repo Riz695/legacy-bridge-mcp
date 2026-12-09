@@ -22,3 +22,4 @@ benchmarks/.work/
 .idea/
 .vscode/
 legacy_systems/soap_mock/shipments.json
+demo/player/data.js

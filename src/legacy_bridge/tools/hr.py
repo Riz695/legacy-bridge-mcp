@@ -45,23 +45,29 @@ def register_hr_tools(registry: Registry, payroll: FlatFile, policy: Policy) -> 
         return out
 
     def lookup(args: dict[str, Any], ctx: CallContext) -> dict[str, Any]:
-        term = args["query"].strip().upper()
+        term = (args.get("query") or "").strip().upper()
+        if term == "*":
+            term = ""
         dept = (args.get("department") or "").upper()
+        if not term and not dept:
+            raise ToolError("Give a query (name, job title or employee id), a department, or both.")
         with_pay = policy.sees_compensation(ctx.principal)
         hits = []
         for rec in payroll.records():
             if dept and dept not in (rec["DEPT-CD"], DEPARTMENTS.get(rec["DEPT-CD"], "").upper()):
                 continue
             full = f"{rec['EMP-FIRST-NM']} {rec['EMP-LAST-NM']}"
-            if (term.isdigit() and int(term) == rec["EMP-ID"]) or (
-                not term.isdigit() and (term in full or term in rec["JOB-TITLE"])
+            if (
+                not term
+                or (term.isdigit() and int(term) == rec["EMP-ID"])
+                or (not term.isdigit() and (term in full or term in rec["JOB-TITLE"]))
             ):
                 hits.append(employee(rec, with_pay))
         if not hits:
-            raise ToolError(f"No employee matches {args['query']!r}.")
+            raise ToolError(f"No employee matches query={term!r} department={dept!r}.")
         out: dict[str, Any] = {
             "match_count": len(hits),
-            "employees": hits[:25],
+            "employees": hits[:50],
             "source": "Mainframe PAYROLL.DAT (copybook PAYROLL.CPY)",
         }
         if not with_pay:
@@ -97,22 +103,21 @@ def register_hr_tools(registry: Registry, payroll: FlatFile, policy: Policy) -> 
     registry.add_tool(
         Tool(
             "hr_employee_lookup",
-            "Find employees in the payroll mainframe by name, job title or employee id. Compensation "
-            "fields are included only for roles allowed to see pay.",
+            "Find employees in the payroll mainframe by name, job title or employee id, or list a whole "
+            "department. Compensation fields are included only for roles allowed to see pay.",
             {
                 "type": "object",
                 "properties": {
                     "query": {
                         "type": "string",
                         "minLength": 1,
-                        "description": "Name, job title or employee id",
+                        "description": "Name, job title or employee id (omit to list a department)",
                     },
                     "department": {
                         "type": "string",
                         "description": "Optional: SALE, WHSE, FINC, ITSV, PURC",
                     },
                 },
-                "required": ["query"],
                 "additionalProperties": False,
             },
             lookup,

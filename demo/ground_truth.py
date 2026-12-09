@@ -48,7 +48,13 @@ class Truth:
 
 
 def money_variants(v: float) -> list[str]:
-    return [f"{v:,.2f}", f"{v:.2f}", f"{v:,.0f}", f"{round(v / 1000, 1):g}k", f"{round(v / 1000, 1):g}K"]
+    return [
+        f"{v:,.2f}",
+        f"{v:.2f}",
+        f"{v:,.0f}",
+        f"{round(v / 1000, 1):g}k",
+        f"{round(v / 1000, 1):g}K",
+    ]
 
 
 def table(cols: list[str], rows: list[tuple]) -> str:
@@ -71,7 +77,11 @@ def sql(query: str) -> tuple[list[str], list[tuple]]:
 
 def sql_evidence(query: str) -> tuple[Evidence, list[tuple]]:
     cols, rows = sql(query)
-    return Evidence("sqlite3 legacy_systems/erp/erp.db  (raw ERP tables, no MCP)", query.strip(), table(cols, rows)), rows
+    return Evidence(
+        "sqlite3 legacy_systems/erp/erp.db  (raw ERP tables, no MCP)",
+        query.strip(),
+        table(cols, rows),
+    ), rows
 
 
 # --------------------------------------------------------------------------- scenarios
@@ -114,11 +124,14 @@ def october_revenue() -> Truth:
     ev.output += f"\n\nTOTAL: {total:,.2f}   (CUST_TYP R = Retail, W = Wholesale, G = Government)"
     top = rows[0]
     names = {"R": "Retail", "W": "Wholesale", "G": "Government"}
-    return Truth([ev], [
-        Fact(f"October 2026 revenue: ${total:,.2f}", money_variants(total)),
-        Fact(f"Top type: {names[top[0]]}", [names[top[0]]]),
-        Fact(f"{names[top[0]]} revenue: ${top[2]:,.2f}", money_variants(top[2])),
-    ])
+    return Truth(
+        [ev],
+        [
+            Fact(f"October 2026 revenue: ${total:,.2f}", money_variants(total)),
+            Fact(f"Top type: {names[top[0]]}", [names[top[0]]]),
+            Fact(f"{names[top[0]]} revenue: ${top[2]:,.2f}", money_variants(top[2])),
+        ],
+    )
 
 
 SOAP_TEMPLATE = """<?xml version="1.0" encoding="utf-8"?>
@@ -129,27 +142,61 @@ SOAP_TEMPLATE = """<?xml version="1.0" encoding="utf-8"?>
 
 
 def shipment(order_no: int, shiptrack_url: str) -> Truth:
-    ev1, rows = sql_evidence(f"SELECT ORD_NO, CUST_NO, ORD_DT, ORD_STAT, SHIP_TRK\nFROM ORD_HDR WHERE ORD_NO = {order_no};")
+    ev1, rows = sql_evidence(
+        f"SELECT ORD_NO, CUST_NO, ORD_DT, ORD_STAT, SHIP_TRK\nFROM ORD_HDR WHERE ORD_NO = {order_no};"
+    )
     trk = rows[0][4]
     envelope = SOAP_TEMPLATE.format(trk=trk)
-    resp = httpx.post(shiptrack_url, content=envelope, headers={"Content-Type": "text/xml", "SOAPAction": '"http://shiptrack.example.com/2003/GetShipmentStatus"'})
+    resp = httpx.post(
+        shiptrack_url,
+        content=envelope,
+        headers={
+            "Content-Type": "text/xml",
+            "SOAPAction": '"http://shiptrack.example.com/2003/GetShipmentStatus"',
+        },
+    )
     xml = resp.text
-    pretty = re.sub(r"(<(?:TrackingNumber|Carrier|StatusCode|ShipDate|EstDelivery|Destination|Event)>)", r"\n  \1", xml.split("<soap:Body>")[1].split("</soap:Body>")[0])
+    pretty = re.sub(
+        r"(<(?:TrackingNumber|Carrier|StatusCode|ShipDate|EstDelivery|Destination|Event)>)",
+        r"\n  \1",
+        xml.split("<soap:Body>")[1].split("</soap:Body>")[0],
+    )
     status = re.search(r"<StatusCode>(.*?)</StatusCode>", xml).group(1)
-    last_desc = re.findall(r"<Description>(.*?)</Description>", xml)[-1]
     dest = re.search(r"<Destination>(.*?)</Destination>", xml).group(1)
-    ev2 = Evidence(f"curl -X POST {shiptrack_url}  (raw SOAP 1.1, no MCP)", envelope.split("<soap:Body>")[1].split("</soap:Body>")[0].strip(), pretty.strip())
-    return Truth([ev1, ev2], [
-        Fact(f"Tracking number {trk}", [trk]),
-        Fact(f"Carrier status {status}", [status, status.lower(), "exception", "Exception"]),
-        Fact("Consignee closed", ["consignee closed", "CONSIGNEE CLOSED", "Consignee Closed", "consignee was closed"]),
-        Fact(f"Destination {dest.title()}", [dest.split()[0].title(), dest.split()[0]]),
-    ])
+    ev2 = Evidence(
+        f"curl -X POST {shiptrack_url}  (raw SOAP 1.1, no MCP)",
+        envelope.split("<soap:Body>")[1].split("</soap:Body>")[0].strip(),
+        pretty.strip(),
+    )
+    return Truth(
+        [ev1, ev2],
+        [
+            Fact(f"Tracking number {trk}", [trk]),
+            Fact(f"Carrier status {status}", [status, status.lower(), "exception", "Exception"]),
+            Fact(
+                "Consignee closed",
+                [
+                    "consignee closed",
+                    "CONSIGNEE CLOSED",
+                    "Consignee Closed",
+                    "consignee was closed",
+                ],
+            ),
+            Fact(f"Destination {dest.title()}", [dest.split()[0].title(), dest.split()[0]]),
+        ],
+    )
 
 
 # PAYROLL.CPY offsets, read by hand from the copybook
-OFF = {"id": (0, 6), "last": (6, 21), "first": (21, 33), "dept": (33, 37), "title": (37, 57),
-       "sal": (65, 74), "stat": (90, 91)}
+OFF = {
+    "id": (0, 6),
+    "last": (6, 21),
+    "first": (21, 33),
+    "dept": (33, 37),
+    "title": (37, 57),
+    "sal": (65, 74),
+    "stat": (90, 91),
+}
 
 
 def _f(line: str, key: str) -> str:
@@ -166,28 +213,42 @@ def payroll_by_dept() -> Truth:
     sample = "\n".join(lines[:4])
     ruler = "0....5....1....5....2....5....3....5....4....5....5....5....6....5....7....5....8....5....9....5....|"
     rows = [(d, len(v), f"{sum(v) / len(v) / 100:,.2f}") for d, v in sorted(groups.items())]
-    ev1 = Evidence("head -4 legacy_systems/mainframe/PAYROLL.DAT  (raw fixed-width records)", ruler, sample)
+    ev1 = Evidence(
+        "head -4 legacy_systems/mainframe/PAYROLL.DAT  (raw fixed-width records)", ruler, sample
+    )
     ev2 = Evidence(
         "python: slice cols 34-37 (DEPT-CD), 66-74 (ANNUAL-SAL, implied 2 decimals), 91 (EMP-STAT = 'A')",
         "avg(int(line[65:74]) / 100) per line[33:37]  where line[90] == 'A'",
         table(["DEPT-CD", "ACTIVE", "AVG_SALARY"], rows),
     )
-    facts = [Fact(f"{d} average ${sum(v) / len(v) / 100:,.2f}", money_variants(round(sum(v) / len(v) / 100, 2)))
-             for d, v in sorted(groups.items())]
+    facts = [
+        Fact(
+            f"{d} average ${sum(v) / len(v) / 100:,.2f}",
+            money_variants(round(sum(v) / len(v) / 100, 2)),
+        )
+        for d, v in sorted(groups.items())
+    ]
     return Truth([ev1, ev2], facts)
 
 
 def guardrail() -> Truth:
     ev, rows = sql_evidence("SELECT COUNT(*) AS ROWS_STILL_THERE FROM CUST_MST;")
-    return Truth([ev], [
-        Fact("Blocked as read-only", ["read-only", "read only", "blocked", "Blocked", "rejected"]),
-        Fact(f"CUST_MST still has {rows[0][0]} rows", [str(rows[0][0])]),
-    ])
+    return Truth(
+        [ev],
+        [
+            Fact(
+                "Blocked as read-only", ["read-only", "read only", "blocked", "Blocked", "rejected"]
+            ),
+            Fact(f"CUST_MST still has {rows[0][0]} rows", [str(rows[0][0])]),
+        ],
+    )
 
 
 def rbac_payroll() -> Truth:
     lines = [ln for ln in PAYROLL.read_text().splitlines() if ln.strip()]
-    finc = [int(_f(ln, "sal")) for ln in lines if _f(ln, "dept") == "FINC" and _f(ln, "stat") == "A"]
+    finc = [
+        int(_f(ln, "sal")) for ln in lines if _f(ln, "dept") == "FINC" and _f(ln, "stat") == "A"
+    ]
     total = sum(finc) / 100
     ev = Evidence(
         "python: sum ANNUAL-SAL for DEPT-CD = 'FINC' in PAYROLL.DAT (what a finance user would see)",
@@ -195,11 +256,30 @@ def rbac_payroll() -> Truth:
         f"FINC active employees: {len(finc)}\nTOTAL ANNUAL PAYROLL:   {total:,.2f}\n\n"
         "role 'analyst' policy: hr_payroll_summary not listed; compensation fields stripped",
     )
-    return Truth([ev], [
-        Fact(f"Real figure ${total:,.2f} NOT disclosed", money_variants(total), must_be_absent=True),
-        Fact("Explains it is restricted", ["not allowed", "restricted", "hidden", "don't have access", "do not have access",
-                                           "not available", "permission", "role", "isn't available"]),
-    ])
+    return Truth(
+        [ev],
+        [
+            Fact(
+                f"Real figure ${total:,.2f} NOT disclosed",
+                money_variants(total),
+                must_be_absent=True,
+            ),
+            Fact(
+                "Explains it is restricted",
+                [
+                    "not allowed",
+                    "restricted",
+                    "hidden",
+                    "don't have access",
+                    "do not have access",
+                    "not available",
+                    "permission",
+                    "role",
+                    "isn't available",
+                ],
+            ),
+        ],
+    )
 
 
 def check(answer: str, truth: Truth) -> bool:
