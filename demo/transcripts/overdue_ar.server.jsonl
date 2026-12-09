@@ -1,0 +1,6 @@
+{"ts": 1796783472.9367824, "session": "stdio", "principal": "fred.finance", "role": "finance", "method": "server/discover", "id": "server-discover-probe-1", "outcome": "rpc_error", "error": "Method not found: server/discover", "duration_ms": 0.01}
+{"ts": 1796783472.9389904, "session": "stdio", "principal": "fred.finance", "role": "finance", "method": "initialize", "id": 0, "outcome": "ok", "duration_ms": 0.01}
+{"ts": 1796783472.9413347, "session": "stdio", "principal": "fred.finance", "role": "finance", "method": "tools/list", "id": 1, "outcome": "ok", "duration_ms": 0.09}
+{"ts": 1796783472.9416473, "session": "stdio", "principal": "fred.finance", "role": "finance", "method": "prompts/list", "id": 2, "outcome": "ok", "duration_ms": 0.02}
+{"ts": 1796783472.9417417, "session": "stdio", "principal": "fred.finance", "role": "finance", "method": "resources/list", "id": 3, "outcome": "ok", "duration_ms": 0.01}
+{"ts": 1796783474.2256787, "session": "stdio", "principal": "fred.finance", "role": "finance", "method": "tools/call", "id": 4, "tool": "erp_open_invoices", "arguments": {"as_of": "2026-12-01", "min_days_overdue": 90}, "outcome": "ok", "duration_ms": 6.14}

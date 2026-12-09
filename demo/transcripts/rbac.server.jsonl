@@ -1,0 +1,7 @@
+{"ts": 1796783529.8724723, "session": "stdio", "principal": "ann.analyst", "role": "analyst", "method": "server/discover", "id": "server-discover-probe-1", "outcome": "rpc_error", "error": "Method not found: server/discover", "duration_ms": 0.01}
+{"ts": 1796783529.8801506, "session": "stdio", "principal": "ann.analyst", "role": "analyst", "method": "initialize", "id": 0, "outcome": "ok", "duration_ms": 0.02}
+{"ts": 1796783529.884491, "session": "stdio", "principal": "ann.analyst", "role": "analyst", "method": "tools/list", "id": 1, "outcome": "ok", "duration_ms": 0.13}
+{"ts": 1796783529.8849282, "session": "stdio", "principal": "ann.analyst", "role": "analyst", "method": "prompts/list", "id": 2, "outcome": "ok", "duration_ms": 0.02}
+{"ts": 1796783529.8849967, "session": "stdio", "principal": "ann.analyst", "role": "analyst", "method": "resources/list", "id": 3, "outcome": "ok", "duration_ms": 0.01}
+{"ts": 1796783531.8855064, "session": "stdio", "principal": "ann.analyst", "role": "analyst", "method": "tools/call", "id": 4, "tool": "hr_employee_lookup", "arguments": {"query": "*", "department": "FINC"}, "outcome": "tool_error", "error": "No employee matches '*'.", "duration_ms": 4.08}
+{"ts": 1796783533.8658054, "session": "stdio", "principal": "ann.analyst", "role": "analyst", "method": "tools/call", "id": 5, "tool": "hr_employee_lookup", "arguments": {"query": "a", "department": "FINC"}, "outcome": "ok", "duration_ms": 2.23}

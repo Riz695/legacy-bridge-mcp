@@ -1,0 +1,9 @@
+{"ts": 1796783500.1598077, "session": "stdio", "principal": "ann.analyst", "role": "analyst", "method": "server/discover", "id": "server-discover-probe-1", "outcome": "rpc_error", "error": "Method not found: server/discover", "duration_ms": 0.02}
+{"ts": 1796783500.1642866, "session": "stdio", "principal": "ann.analyst", "role": "analyst", "method": "initialize", "id": 0, "outcome": "ok", "duration_ms": 0.02}
+{"ts": 1796783500.168725, "session": "stdio", "principal": "ann.analyst", "role": "analyst", "method": "tools/list", "id": 1, "outcome": "ok", "duration_ms": 0.13}
+{"ts": 1796783500.1692243, "session": "stdio", "principal": "ann.analyst", "role": "analyst", "method": "prompts/list", "id": 2, "outcome": "ok", "duration_ms": 0.03}
+{"ts": 1796783500.16941, "session": "stdio", "principal": "ann.analyst", "role": "analyst", "method": "resources/list", "id": 3, "outcome": "ok", "duration_ms": 0.02}
+{"ts": 1796783501.7814238, "session": "stdio", "principal": "ann.analyst", "role": "analyst", "method": "tools/call", "id": 4, "tool": "shipping_track", "arguments": {"order_no": 500472}, "outcome": "ok", "duration_ms": 16.66}
+{"ts": 1796783502.1457129, "session": "stdio", "principal": "ann.analyst", "role": "analyst", "method": "tools/call", "id": 5, "tool": "erp_query", "arguments": {"sql": "SELECT * FROM ORD_HDR WHERE ORD_NO = 500472"}, "outcome": "ok", "duration_ms": 11.33}
+{"ts": 1796783503.8713825, "session": "stdio", "principal": "ann.analyst", "role": "analyst", "method": "tools/call", "id": 6, "tool": "erp_describe_table", "arguments": {"table": "ORD_HDR"}, "outcome": "ok", "duration_ms": 1.81}
+{"ts": 1796783504.1350229, "session": "stdio", "principal": "ann.analyst", "role": "analyst", "method": "tools/call", "id": 7, "tool": "erp_customer_summary", "arguments": {"customer": "100149"}, "outcome": "ok", "duration_ms": 2.59}

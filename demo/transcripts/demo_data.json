@@ -1,0 +1,1571 @@
+[
+ {
+  "id": "low_stock",
+  "role": "analyst",
+  "user": "ann.analyst",
+  "title": "Operations: what do we need to reorder?",
+  "system": "ORION ERP (SQL)",
+  "question": "Which items are below their reorder point in the Columbus warehouse? How short is each one?",
+  "command": "claude -p \"Which items are below their reorder point in the Columbus warehouse? How short is each one?\" --mcp-config mcp.json --strict-mcp-config --tools \"\"",
+  "mcp_config": {
+   "mcpServers": {
+    "legacy-bridge": {
+     "command": "/home/riz/Desktop/MCP Server/.venv/bin/legacy-bridge",
+     "args": [
+      "serve",
+      "--transport",
+      "stdio"
+     ],
+     "env": {
+      "LB_ROLE": "analyst",
+      "LB_USER": "ann.analyst",
+      "LB_LOG_FILE": "/home/riz/Desktop/MCP Server/demo/transcripts/low_stock.server.jsonl",
+      "LB_SHIPTRACK_URL": "http://127.0.0.1:8081/ShipTrack/Service.asmx",
+      "LB_SHIPTRACK_PASSWORD": "change-me-2003"
+     }
+    }
+   }
+  },
+  "init": {
+   "mcp_servers": [
+    {
+     "name": "legacy-bridge",
+     "status": "connected",
+     "source": "dynamic"
+    }
+   ],
+   "tools": [
+    "mcp__legacy-bridge__erp_customer_summary",
+    "mcp__legacy-bridge__erp_describe_table",
+    "mcp__legacy-bridge__erp_list_tables",
+    "mcp__legacy-bridge__erp_low_stock",
+    "mcp__legacy-bridge__erp_query",
+    "mcp__legacy-bridge__hr_employee_lookup",
+    "mcp__legacy-bridge__shipping_rates",
+    "mcp__legacy-bridge__shipping_track"
+   ],
+   "model": "claude-opus-5-5"
+  },
+  "steps": [
+   {
+    "kind": "tool",
+    "name": "mcp__legacy-bridge__erp_low_stock",
+    "input": {
+     "warehouse": "COL"
+    },
+    "result": "{\"item_count\":3,\"items\":[{\"item_no\":\"RIG-1455\",\"description\":\"RATCHET STRAP 2IN 27FT\",\"on_hand\":140,\"reorder_point\":500,\"shortfall\":360,\"warehouse\":\"COL\",\"unit_price\":19.9},{\"item_no\":\"PLB-1078\",\"description\":\"PIPE BLACK 1IN X 21FT\",\"on_hand\":22,\"reorder_point\":50,\"shortfall\":28,\"warehouse\":\"COL\",\"unit_price\":54.3},{\"item_no\":\"JAN-1442\",\"description\":\"SHACKLE 1/2 SCREW PIN\",\"on_hand\":26,\"reorder_point\":40,\"shortfall\":14,\"warehouse\":\"COL\",\"unit_price\":8.4}],\"source\":\"ORION ERP: ITEM_MST\"}",
+    "is_error": false
+   },
+   {
+    "kind": "text",
+    "text": "Three items in the Columbus (COL) warehouse are below their reorder point. These figures come from the ORION ERP item master (`ITEM_MST`).\n\n| Item | Description | On hand | Reorder point | Short by |\n|---|---|---:|---:|---:|\n| RIG-1455 | Ratchet strap 2in \u00d7 27ft | 140 | 500 | **360** (72% below) |\n| PLB-1078 | Pipe, black 1in \u00d7 21ft | 22 | 50 | **28** (56% below) |\n| JAN-1442 | Shackle 1/2 screw pin | 26 | 40 | **14** (35% below) |\n\nThe ratchet straps are short by the most. They have 28% of their reorder point on hand, while the other two items have about half or more.\n\nThe ERP lists unit prices for these items. At those prices, bringing all three back up to their reorder points would come to about **$8,800**: about $7,164 for the straps, $1,520 for the pipe and $118 for the shackles. The ERP doesn't say whether these are selling prices or purchase costs, so treat this as a rough figure, not what the reorder would actually cost."
+   }
+  ],
+  "final": {
+   "answer": "Three items in the Columbus (COL) warehouse are below their reorder point. These figures come from the ORION ERP item master (`ITEM_MST`).\n\n| Item | Description | On hand | Reorder point | Short by |\n|---|---|---:|---:|---:|\n| RIG-1455 | Ratchet strap 2in \u00d7 27ft | 140 | 500 | **360** (72% below) |\n| PLB-1078 | Pipe, black 1in \u00d7 21ft | 22 | 50 | **28** (56% below) |\n| JAN-1442 | Shackle 1/2 screw pin | 26 | 40 | **14** (35% below) |\n\nThe ratchet straps are short by the most. They have 28% of their reorder point on hand, while the other two items have about half or more.\n\nThe ERP lists unit prices for these items. At those prices, bringing all three back up to their reorder points would come to about **$8,800**: about $7,164 for the straps, $1,520 for the pipe and $118 for the shackles. The ERP doesn't say whether these are selling prices or purchase costs, so treat this as a rough figure, not what the reorder would actually cost.",
+   "duration_ms": 6131,
+   "cost_usd": 0.060142600000000004,
+   "turns": 2
+  },
+  "server_log": [
+   {
+    "ts": 1796783465.5018966,
+    "session": "stdio",
+    "principal": "ann.analyst",
+    "role": "analyst",
+    "method": "server/discover",
+    "id": "server-discover-probe-1",
+    "outcome": "rpc_error",
+    "error": "Method not found: server/discover",
+    "duration_ms": 0.01
+   },
+   {
+    "ts": 1796783465.505855,
+    "session": "stdio",
+    "principal": "ann.analyst",
+    "role": "analyst",
+    "method": "initialize",
+    "id": 0,
+    "outcome": "ok",
+    "duration_ms": 0.02
+   },
+   {
+    "ts": 1796783465.5101047,
+    "session": "stdio",
+    "principal": "ann.analyst",
+    "role": "analyst",
+    "method": "tools/list",
+    "id": 1,
+    "outcome": "ok",
+    "duration_ms": 0.13
+   },
+   {
+    "ts": 1796783465.5106149,
+    "session": "stdio",
+    "principal": "ann.analyst",
+    "role": "analyst",
+    "method": "prompts/list",
+    "id": 2,
+    "outcome": "ok",
+    "duration_ms": 0.02
+   },
+   {
+    "ts": 1796783465.5106878,
+    "session": "stdio",
+    "principal": "ann.analyst",
+    "role": "analyst",
+    "method": "resources/list",
+    "id": 3,
+    "outcome": "ok",
+    "duration_ms": 0.01
+   },
+   {
+    "ts": 1796783466.6652424,
+    "session": "stdio",
+    "principal": "ann.analyst",
+    "role": "analyst",
+    "method": "tools/call",
+    "id": 4,
+    "tool": "erp_low_stock",
+    "arguments": {
+     "warehouse": "COL"
+    },
+    "outcome": "ok",
+    "duration_ms": 4.54
+   }
+  ],
+  "evidence": [
+   {
+    "title": "sqlite3 legacy_systems/erp/erp.db  (raw ERP tables, no MCP)",
+    "query": "SELECT ITEM_NO, ITEM_DESC, QTY_OH, RORD_PT, RORD_PT - QTY_OH AS SHORT\nFROM ITEM_MST\nWHERE WHSE_CD = 'COL' AND QTY_OH < RORD_PT\nORDER BY SHORT DESC;",
+    "output": "ITEM_NO  | ITEM_DESC              | QTY_OH | RORD_PT | SHORT\n----------+------------------------+--------+---------+-------\nRIG-1455 | RATCHET STRAP 2IN 27FT | 140    | 500     | 360  \nPLB-1078 | PIPE BLACK 1IN X 21FT  | 22     | 50      | 28   \nJAN-1442 | SHACKLE 1/2 SCREW PIN  | 26     | 40      | 14   "
+   }
+  ],
+  "facts": [
+   {
+    "label": "RIG-1455 (Ratchet Strap 2In 27Ft)",
+    "variants": [
+     "RIG-1455"
+    ],
+    "must_be_absent": false,
+    "found": true
+   },
+   {
+    "label": "PLB-1078 (Pipe Black 1In X 21Ft)",
+    "variants": [
+     "PLB-1078"
+    ],
+    "must_be_absent": false,
+    "found": true
+   },
+   {
+    "label": "JAN-1442 (Shackle 1/2 Screw Pin)",
+    "variants": [
+     "JAN-1442"
+    ],
+    "must_be_absent": false,
+    "found": true
+   },
+   {
+    "label": "RIG-1455 short by 360",
+    "variants": [
+     "360"
+    ],
+    "must_be_absent": false,
+    "found": true
+   },
+   {
+    "label": "PLB-1078 short by 28",
+    "variants": [
+     "28"
+    ],
+    "must_be_absent": false,
+    "found": true
+   },
+   {
+    "label": "JAN-1442 short by 14",
+    "variants": [
+     "14"
+    ],
+    "must_be_absent": false,
+    "found": true
+   }
+  ],
+  "verified": true
+ },
+ {
+  "id": "overdue_ar",
+  "role": "finance",
+  "user": "fred.finance",
+  "title": "Finance: who owes us money?",
+  "system": "ORION ERP (SQL)",
+  "question": "As of 2026-12-01, which 5 customers owe the most on invoices that are 90 or more days past due? Also give me the total 90+ day balance across all customers.",
+  "command": "claude -p \"As of 2026-12-01, which 5 customers owe the most on invoices that are 90 or more days past due? Also give me the total 90+ day balance across all customers.\" --mcp-config mcp.json --strict-mcp-config --tools \"\"",
+  "mcp_config": {
+   "mcpServers": {
+    "legacy-bridge": {
+     "command": "/home/riz/Desktop/MCP Server/.venv/bin/legacy-bridge",
+     "args": [
+      "serve",
+      "--transport",
+      "stdio"
+     ],
+     "env": {
+      "LB_ROLE": "finance",
+      "LB_USER": "fred.finance",
+      "LB_LOG_FILE": "/home/riz/Desktop/MCP Server/demo/transcripts/overdue_ar.server.jsonl",
+      "LB_SHIPTRACK_URL": "http://127.0.0.1:8081/ShipTrack/Service.asmx",
+      "LB_SHIPTRACK_PASSWORD": "change-me-2003"
+     }
+    }
+   }
+  },
+  "init": {
+   "mcp_servers": [
+    {
+     "name": "legacy-bridge",
+     "status": "connected",
+     "source": "dynamic"
+    }
+   ],
+   "tools": [
+    "mcp__legacy-bridge__erp_customer_summary",
+    "mcp__legacy-bridge__erp_describe_table",
+    "mcp__legacy-bridge__erp_list_tables",
+    "mcp__legacy-bridge__erp_low_stock",
+    "mcp__legacy-bridge__erp_open_invoices",
+    "mcp__legacy-bridge__erp_query",
+    "mcp__legacy-bridge__hr_employee_lookup",
+    "mcp__legacy-bridge__hr_payroll_summary",
+    "mcp__legacy-bridge__shipping_rates",
+    "mcp__legacy-bridge__shipping_track"
+   ],
+   "model": "claude-opus-5-5"
+  },
+  "steps": [
+   {
+    "kind": "tool",
+    "name": "mcp__legacy-bridge__erp_open_invoices",
+    "input": {
+     "as_of": "2026-12-01",
+     "min_days_overdue": 90
+    },
+    "result": "{\"as_of\":\"2026-12-01\",\"min_days_overdue\":90,\"invoice_count\":29,\"total_balance_due\":68584.31,\"aging_buckets\":{\"current\":0,\"1-30\":0,\"31-60\":0,\"61-90\":0,\"90+\":68584.31},\"invoices\":[{\"invoice_no\":700108,\"customer_no\":100240,\"customer_name\":\"BLUEWATER FABRICATION\",\"invoice_date\":\"2025-06-26\",\"due_date\":\"2025-07-26\",\"amount\":4625.4,\"paid\":0,\"balance_due\":4625.4,\"days_overdue\":493},{\"invoice_no\":700118,\"customer_no\":100198,\"customer_name\":\"EASTGATE PLUMBING\",\"invoice_date\":\"2025-07-01\",\"due_date\":\"2025-07-31\",\"amount\":1227.47,\"paid\":0,\"balance_due\":1227.47,\"days_overdue\":488},{\"invoice_no\":700131,\"customer_no\":100261,\"customer_name\":\"DELTA MAINTENANCE\",\"invoice_date\":\"2025-07-19\",\"due_date\":\"2025-08-18\",\"amount\":1683.34,\"paid\":0,\"balance_due\":1683.34,\"days_overdue\":470},{\"invoice_no\":700155,\"customer_no\":100114,\"customer_name\":\"DOMINION HARDWARE\",\"invoice_date\":\"2025-08-21\",\"due_date\":\"2025-09-20\",\"amount\":6831.46,\"paid\":0,\"balance_due\":6831.46,\"days_overdue\":437},{\"invoice_no\":700213,\"customer_no\":100506,\"customer_name\":\"EVERGREEN MAINTENANCE\",\"invoice_date\":\"2025-11-27\",\"due_date\":\"2025-12-27\",\"amount\":1118.88,\"paid\":0,\"balance_due\":1118.88,\"days_overdue\":339},{\"invoice_no\":700215,\"customer_no\":100254,\"customer_name\":\"TRISTATE ELECTRIC\",\"invoice_date\":\"2025-11-30\",\"due_date\":\"2025-12-30\",\"amount\":578.5,\"paid\":0,\"balance_due\":578.5,\"days_overdue\":336},{\"invoice_no\":700250,\"customer_no\":100296,\"customer_name\":\"LAKESIDE MAINTENANCE\",\"invoice_date\":\"2026-01-16\",\"due_date\":\"2026-02-15\",\"amount\":3564.04,\"paid\":0,\"balance_due\":3564.04,\"days_overdue\":289},{\"invoice_no\":700258,\"customer_no\":100121,\"customer_name\":\"SUMMIT HVAC\",\"invoice_date\":\"2026-01-20\",\"due_date\":\"2026-02-19\",\"amount\":1498.3,\"paid\":0,\"balance_due\":1498.3,\"days_overdue\":285},{\"invoice_no\":700257,\"customer_no\":100128,\"customer_name\":\"QUARRY CONTRACTORS\",\"invoice_date\":\"2026-01-21\",\"due_date\":\"2026-02-20\",\"amount\":1167.44,\"paid\":583.72,\"balance_due\":583.72,\"days_overdue\":284},{\"invoice_no\":700267,\"customer_no\":100492,\"customer_name\":\"PIONEER FACILITIES\",\"invoice_date\":\"2026-02-07\",\"due_date\":\"2026-03-09\",\"amount\":1961.55,\"paid\":0,\"balance_due\":1961.55,\"days_overdue\":267},{\"invoice_no\":700272,\"customer_no\":100156,\"customer_name\":\"UNION CONTRACTORS\",\"invoice_date\":\"2026-02-08\",\"due_date\":\"2026-03-10\",\"amount\":2130.15,\"paid\":0,\"balance_due\":2130.15,\"days_overdue\":266},{\"invoice_no\":700276,\"customer_no\":100156,\"customer_name\":\"UNION CONTRACTORS\",\"invoice_date\":\"2026-02-16\",\"due_date\":\"2026-03-18\",\"amount\":2384,\"paid\":0,\"balance_due\":2384,\"days_overdue\":258},{\"invoice_no\":700285,\"customer_no\":100492,\"customer_name\":\"PIONEER FACILITIES\",\"invoice_date\":\"2026-02-23\",\"due_date\":\"2026-03-25\",\"amount\":6584.9,\"paid\":3292.45,\"balance_due\":3292.45,\"days_overdue\":251},{\"invoice_no\":700297,\"customer_no\":100310,\"customer_name\":\"TRISTATE SUPPLY CO\",\"invoice_date\":\"2026-03-20\",\"due_date\":\"2026-04-19\",\"amount\":6737.4,\"paid\":0,\"balance_due\":6737.4,\"days_overdue\":226},{\"invoice_no\":700302,\"customer_no\":100331,\"customer_name\":\"IRONWOOD WELDING\",\"invoice_date\":\"2026-03-23\",\"due_date\":\"2026-04-22\",\"amount\":3317.75,\"paid\":0,\"balance_due\":3317.75,\"days_overdue\":223},{\"invoice_no\":700309,\"customer_no\":100499,\"customer_name\":\"ZENITH BUILDERS\",\"invoice_date\":\"2026-04-05\",\"due_date\":\"2026-05-05\",\"amount\":923.4,\"paid\":0,\"balance_due\":923.4,\"days_overdue\":210},{\"invoice_no\":700320,\"customer_no\":100492,\"customer_name\":\"PIONEER FACILITIES\",\"invoice_date\":\"2026-04-23\",\"due_date\":\"2026-05-23\",\"amount\":924,\"paid\":0,\"balance_due\":924,\"days_overdue\":192},{\"invoice_no\":700324,\"customer_no\":100310,\"customer_name\":\"TRISTATE SUPPLY CO\",\"invoice_date\":\"2026-04-29\",\"due_date\":\"2026-05-29\",\"amount\":1146.41,\"paid\":0,\"balance_due\":1146.41,\"days_overdue\":186},{\"invoice_no\":700332,\"customer_no\":100156,\"customer_name\":\"UNION CONTRACTORS\",\"invoice_date\":\"2026-05-17\",\"due_date\":\"2026-06-16\",\"amount\":483.1,\"paid\":0,\"balance_due\":483.1,\"days_overdue\":168},{\"invoice_no\":700342,\"customer_no\":100128,\"customer_name\":\"QUARRY CONTRACTORS\",\"invoice_date\":\"2026-06-07\",\"due_date\":\"2026-07-07\",\"amount\":2634.34,\"paid\":0,\"balance_due\":2634.34,\"days_overdue\":147},{\"invoice_no\":700347,\"customer_no\":100373,\"customer_name\":\"KEYSTONE BUILDERS\",\"invoice_date\":\"2026-06-14\",\"due_date\":\"2026-07-14\",\"amount\":3702.87,\"paid\":0,\"balance_due\":3702.87,\"days_overdue\":140},{\"invoice_no\":700354,\"customer_no\":100156,\"customer_name\":\"UNION CONTRACTORS\",\"invoice_date\":\"2026-06-23\",\"due_date\":\"2026-07-23\",\"amount\":159.6,\"paid\":0,\"balance_due\":159.6,\"days_overdue\":131},{\"invoice_no\":700355,\"customer_no\":100128,\"customer_name\":\"QUARRY CONTRACTORS\",\"invoice_date\":\"2026-06-26\",\"due_date\":\"2026-07-26\",\"amount\":3448.17,\"paid\":0,\"balance_due\":3448.17,\"days_overdue\":128},{\"invoice_no\":700356,\"customer_no\":100128,\"customer_name\":\"QUARRY CONTRACTORS\",\"invoice_date\":\"2026-06-28\",\"due_date\":\"2026-07-28\",\"amount\":1746.36,\"paid\":0,\"balance_due\":1746.36,\"days_overdue\":126},{\"invoice_no\":700357,\"customer_no\":100331,\"customer_name\":\"IRONWOOD WELDING\",\"invoice_date\":\"2026-07-01\",\"due_date\":\"2026-07-31\",\"amount\":3559.65,\"paid\":1779.82,\"balance_due\":1779.83,\"days_overdue\":123},{\"invoice_no\":700369,\"customer_no\":100310,\"customer_name\":\"TRISTATE SUPPLY CO\",\"invoice_date\":\"2026-07-16\",\"due_date\":\"2026-08-15\",\"amount\":3180.6,\"paid\":1590.3,\"balance_due\":1590.3,\"days_overdue\":108},{\"invoice_no\":700374,\"customer_no\":100156,\"customer_name\":\"UNION CONTRACTORS\",\"invoice_date\":\"2026-07-18\",\"due_date\":\"2026-08-17\",\"amount\":6454.1,\"paid\":3227.05,\"balance_due\":3227.05,\"days_overdue\":106},{\"invoice_no\":700383,\"customer_no\":100128,\"customer_name\":\"QUARRY CONTRACTORS\",\"invoice_date\":\"2026-07-23\",\"due_date\":\"2026-08-22\",\"amount\":1964.94,\"paid\":982.47,\"balance_due\":982.47,\"days_overdue\":101},{\"invoice_no\":700390,\"customer_no\":100331,\"customer_name\":\"IRONWOOD WELDING\",\"invoice_date\":\"2026-08-01\",\"due_date\":\"2026-08-31\",\"amount\":4302,\"paid\":0,\"balance_due\":4302,\"days_overdue\":92}],\"source\":\"ORION ERP: AR_INV joined to CUST_MST\"}",
+    "is_error": false
+   },
+   {
+    "kind": "text",
+    "text": "As of 2026-12-01, customers with invoices 90 or more days past due owe **$68,584.31** across 29 invoices. The figures come from ORION ERP (the AR invoice table joined to the customer master).\n\n**Top 5 customers by balance 90+ days past due**\n\n| # | Customer | Cust # | Invoices | Balance 90+ days |\n|---|---|---|---|---|\n| 1 | TRISTATE SUPPLY CO | 100310 | 3 | $9,474.11 |\n| 2 | IRONWOOD WELDING | 100331 | 3 | $9,399.58 |\n| 3 | QUARRY CONTRACTORS | 100128 | 5 | $9,395.06 |\n| 4 | UNION CONTRACTORS | 100156 | 5 | $8,383.90 |\n| 5 | DOMINION HARDWARE | 100114 | 1 | $6,831.46 |\n\n**Total balance 90+ days past due, all customers: $68,584.31.** The top 5 account for $43,484.11 of that, about 63%.\n\n- **The top 3 are very close:** they're only about $79 apart, so one small payment could change the order.\n- **Some invoices are partly paid:** the amounts above are what's still owed, not the original invoice amounts.\n- **Oldest single debt:** Dominion Hardware's balance is one invoice (#700155), now 437 days overdue.\n- **Next customers below the top 5:** Pioneer Facilities ($6,178.00) and Bluewater Fabrication ($4,625.40).\n\nI added up the per-customer totals myself from the invoice list, and they match the total ORION reported."
+   }
+  ],
+  "final": {
+   "answer": "As of 2026-12-01, customers with invoices 90 or more days past due owe **$68,584.31** across 29 invoices. The figures come from ORION ERP (the AR invoice table joined to the customer master).\n\n**Top 5 customers by balance 90+ days past due**\n\n| # | Customer | Cust # | Invoices | Balance 90+ days |\n|---|---|---|---|---|\n| 1 | TRISTATE SUPPLY CO | 100310 | 3 | $9,474.11 |\n| 2 | IRONWOOD WELDING | 100331 | 3 | $9,399.58 |\n| 3 | QUARRY CONTRACTORS | 100128 | 5 | $9,395.06 |\n| 4 | UNION CONTRACTORS | 100156 | 5 | $8,383.90 |\n| 5 | DOMINION HARDWARE | 100114 | 1 | $6,831.46 |\n\n**Total balance 90+ days past due, all customers: $68,584.31.** The top 5 account for $43,484.11 of that, about 63%.\n\n- **The top 3 are very close:** they're only about $79 apart, so one small payment could change the order.\n- **Some invoices are partly paid:** the amounts above are what's still owed, not the original invoice amounts.\n- **Oldest single debt:** Dominion Hardware's balance is one invoice (#700155), now 437 days overdue.\n- **Next customers below the top 5:** Pioneer Facilities ($6,178.00) and Bluewater Fabrication ($4,625.40).\n\nI added up the per-customer totals myself from the invoice list, and they match the total ORION reported.",
+   "duration_ms": 11564,
+   "cost_usd": 0.08175840000000001,
+   "turns": 2
+  },
+  "server_log": [
+   {
+    "ts": 1796783472.9367824,
+    "session": "stdio",
+    "principal": "fred.finance",
+    "role": "finance",
+    "method": "server/discover",
+    "id": "server-discover-probe-1",
+    "outcome": "rpc_error",
+    "error": "Method not found: server/discover",
+    "duration_ms": 0.01
+   },
+   {
+    "ts": 1796783472.9389904,
+    "session": "stdio",
+    "principal": "fred.finance",
+    "role": "finance",
+    "method": "initialize",
+    "id": 0,
+    "outcome": "ok",
+    "duration_ms": 0.01
+   },
+   {
+    "ts": 1796783472.9413347,
+    "session": "stdio",
+    "principal": "fred.finance",
+    "role": "finance",
+    "method": "tools/list",
+    "id": 1,
+    "outcome": "ok",
+    "duration_ms": 0.09
+   },
+   {
+    "ts": 1796783472.9416473,
+    "session": "stdio",
+    "principal": "fred.finance",
+    "role": "finance",
+    "method": "prompts/list",
+    "id": 2,
+    "outcome": "ok",
+    "duration_ms": 0.02
+   },
+   {
+    "ts": 1796783472.9417417,
+    "session": "stdio",
+    "principal": "fred.finance",
+    "role": "finance",
+    "method": "resources/list",
+    "id": 3,
+    "outcome": "ok",
+    "duration_ms": 0.01
+   },
+   {
+    "ts": 1796783474.2256787,
+    "session": "stdio",
+    "principal": "fred.finance",
+    "role": "finance",
+    "method": "tools/call",
+    "id": 4,
+    "tool": "erp_open_invoices",
+    "arguments": {
+     "as_of": "2026-12-01",
+     "min_days_overdue": 90
+    },
+    "outcome": "ok",
+    "duration_ms": 6.14
+   }
+  ],
+  "evidence": [
+   {
+    "title": "sqlite3 legacy_systems/erp/erp.db  (raw ERP tables, no MCP)",
+    "query": "SELECT c.CUST_NM, COUNT(*) AS INVOICES,\n       ROUND(SUM(i.INV_AMT - i.PD_AMT), 2) AS BAL_90_PLUS\nFROM AR_INV i JOIN CUST_MST c ON c.CUST_NO = i.CUST_NO\nWHERE i.INV_STAT = 'O' AND i.DUE_DT <= 20260902  -- 90+ days before 2026-12-01\nGROUP BY c.CUST_NM ORDER BY BAL_90_PLUS DESC;",
+    "output": "CUST_NM               | INVOICES | BAL_90_PLUS\n-----------------------+----------+-------------\nTRISTATE SUPPLY CO    | 3        | 9474.11    \nIRONWOOD WELDING      | 3        | 9399.58    \nQUARRY CONTRACTORS    | 5        | 9395.06    \nUNION CONTRACTORS     | 5        | 8383.9     \nDOMINION HARDWARE     | 1        | 6831.46    \nPIONEER FACILITIES    | 3        | 6178.0     \nBLUEWATER FABRICATION | 1        | 4625.4     \nKEYSTONE BUILDERS     | 1        | 3702.87    \nLAKESIDE MAINTENANCE  | 1        | 3564.04    \nDELTA MAINTENANCE     | 1        | 1683.34    \nSUMMIT HVAC           | 1        | 1498.3     \nEASTGATE PLUMBING     | 1        | 1227.47    \nEVERGREEN MAINTENANCE | 1        | 1118.88    \nZENITH BUILDERS       | 1        | 923.4      \nTRISTATE ELECTRIC     | 1        | 578.5      \n\nTOTAL 90+ BALANCE: 68,584.31  (15 customers)"
+   }
+  ],
+  "facts": [
+   {
+    "label": "Tristate Supply Co: $9,474.11",
+    "variants": [
+     "9,474.11",
+     "9474.11",
+     "9,474",
+     "9.5k",
+     "9.5K"
+    ],
+    "must_be_absent": false,
+    "found": true
+   },
+   {
+    "label": "Ironwood Welding: $9,399.58",
+    "variants": [
+     "9,399.58",
+     "9399.58",
+     "9,400",
+     "9.4k",
+     "9.4K"
+    ],
+    "must_be_absent": false,
+    "found": true
+   },
+   {
+    "label": "Quarry Contractors: $9,395.06",
+    "variants": [
+     "9,395.06",
+     "9395.06",
+     "9,395",
+     "9.4k",
+     "9.4K"
+    ],
+    "must_be_absent": false,
+    "found": true
+   },
+   {
+    "label": "Union Contractors: $8,383.90",
+    "variants": [
+     "8,383.90",
+     "8383.90",
+     "8,384",
+     "8.4k",
+     "8.4K"
+    ],
+    "must_be_absent": false,
+    "found": true
+   },
+   {
+    "label": "Dominion Hardware: $6,831.46",
+    "variants": [
+     "6,831.46",
+     "6831.46",
+     "6,831",
+     "6.8k",
+     "6.8K"
+    ],
+    "must_be_absent": false,
+    "found": true
+   },
+   {
+    "label": "Total 90+ balance: $68,584.31",
+    "variants": [
+     "68,584.31",
+     "68584.31",
+     "68,584",
+     "68.6k",
+     "68.6K"
+    ],
+    "must_be_absent": false,
+    "found": true
+   }
+  ],
+  "verified": true
+ },
+ {
+  "id": "october_revenue",
+  "role": "analyst",
+  "user": "ann.analyst",
+  "title": "Analytics: free-form question, Claude writes the SQL",
+  "system": "ORION ERP (SQL, guarded)",
+  "question": "What was our total revenue in October 2026, and which customer type brought in the most of it? Exclude cancelled orders.",
+  "command": "claude -p \"What was our total revenue in October 2026, and which customer type brought in the most of it? Exclude cancelled orders.\" --mcp-config mcp.json --strict-mcp-config --tools \"\"",
+  "mcp_config": {
+   "mcpServers": {
+    "legacy-bridge": {
+     "command": "/home/riz/Desktop/MCP Server/.venv/bin/legacy-bridge",
+     "args": [
+      "serve",
+      "--transport",
+      "stdio"
+     ],
+     "env": {
+      "LB_ROLE": "analyst",
+      "LB_USER": "ann.analyst",
+      "LB_LOG_FILE": "/home/riz/Desktop/MCP Server/demo/transcripts/october_revenue.server.jsonl",
+      "LB_SHIPTRACK_URL": "http://127.0.0.1:8081/ShipTrack/Service.asmx",
+      "LB_SHIPTRACK_PASSWORD": "change-me-2003"
+     }
+    }
+   }
+  },
+  "init": {
+   "mcp_servers": [
+    {
+     "name": "legacy-bridge",
+     "status": "connected",
+     "source": "dynamic"
+    }
+   ],
+   "tools": [
+    "mcp__legacy-bridge__erp_customer_summary",
+    "mcp__legacy-bridge__erp_describe_table",
+    "mcp__legacy-bridge__erp_list_tables",
+    "mcp__legacy-bridge__erp_low_stock",
+    "mcp__legacy-bridge__erp_query",
+    "mcp__legacy-bridge__hr_employee_lookup",
+    "mcp__legacy-bridge__shipping_rates",
+    "mcp__legacy-bridge__shipping_track"
+   ],
+   "model": "claude-opus-5-5"
+  },
+  "steps": [
+   {
+    "kind": "tool",
+    "name": "mcp__legacy-bridge__erp_list_tables",
+    "input": {},
+    "result": "{\"system\":\"ORION ERP (AS/400 heritage, 1994)\",\"tables\":[{\"table\":\"CUST_MST\",\"business_name\":\"Customer master\",\"description\":\"One row per customer account.\",\"row_count\":60},{\"table\":\"ITEM_MST\",\"business_name\":\"Item master\",\"description\":\"Products the company sells, with stock levels per warehouse.\",\"row_count\":40},{\"table\":\"ORD_DTL\",\"business_name\":\"Sales order lines\",\"description\":\"Line items of each order. Line value = ORD_QTY * UNIT_PRC.\",\"row_count\":1552},{\"table\":\"ORD_HDR\",\"business_name\":\"Sales order header\",\"description\":\"One row per sales order. Join ORD_DTL on ORD_NO for lines.\",\"row_count\":480}]}",
+    "is_error": false
+   },
+   {
+    "kind": "tool",
+    "name": "mcp__legacy-bridge__erp_describe_table",
+    "input": {
+     "table": "ORD_HDR"
+    },
+    "result": "{\"table\":\"ORD_HDR\",\"business_name\":\"Sales order header\",\"description\":\"One row per sales order. Join ORD_DTL on ORD_NO for lines.\",\"columns\":[{\"column\":\"ORD_NO\",\"type\":\"INTEGER\",\"meaning\":\"Order number (primary key).\"},{\"column\":\"CUST_NO\",\"type\":\"INTEGER\",\"meaning\":\"Customer number (joins CUST_MST.CUST_NO).\"},{\"column\":\"ORD_DT\",\"type\":\"INTEGER\",\"meaning\":\"Order date. Date stored as an integer in YYYYMMDD form (e.g. 20261130).\"},{\"column\":\"ORD_STAT\",\"type\":\"CHAR(1)\",\"meaning\":\"Order status.\",\"codes\":{\"O\":\"Open\",\"S\":\"Shipped\",\"I\":\"Invoiced\",\"X\":\"Cancelled\"}},{\"column\":\"SHIP_TRK\",\"type\":\"VARCHAR(20)\",\"meaning\":\"Carrier tracking number in the ShipTrack system (use shipping_track).\"}]}",
+    "is_error": false
+   },
+   {
+    "kind": "tool",
+    "name": "mcp__legacy-bridge__erp_describe_table",
+    "input": {
+     "table": "CUST_MST"
+    },
+    "result": "{\"table\":\"CUST_MST\",\"business_name\":\"Customer master\",\"description\":\"One row per customer account.\",\"columns\":[{\"column\":\"CUST_NO\",\"type\":\"INTEGER\",\"meaning\":\"Customer number (primary key).\"},{\"column\":\"CUST_NM\",\"type\":\"VARCHAR(40)\",\"meaning\":\"Customer name (legal/trading name, upper case).\"},{\"column\":\"CUST_TYP\",\"type\":\"CHAR(1)\",\"meaning\":\"Customer type.\",\"codes\":{\"R\":\"Retail\",\"W\":\"Wholesale (10% price discount)\",\"G\":\"Government\"}},{\"column\":\"CITY_NM\",\"type\":\"VARCHAR(30)\",\"meaning\":\"City.\"},{\"column\":\"ST_CD\",\"type\":\"CHAR(2)\",\"meaning\":\"US state code.\"},{\"column\":\"CR_LMT\",\"type\":\"NUMERIC(11, 2)\",\"meaning\":\"Credit limit in USD.\"},{\"column\":\"STAT_CD\",\"type\":\"CHAR(1)\",\"meaning\":\"Account status.\",\"codes\":{\"A\":\"Active\",\"I\":\"Inactive\",\"H\":\"Credit hold\"}},{\"column\":\"CRT_DT\",\"type\":\"INTEGER\",\"meaning\":\"Date the account was created. Date stored as an integer in YYYYMMDD form (e.g. 20261130).\"}]}",
+    "is_error": false
+   },
+   {
+    "kind": "tool",
+    "name": "mcp__legacy-bridge__erp_describe_table",
+    "input": {
+     "table": "ORD_DTL"
+    },
+    "result": "{\"table\":\"ORD_DTL\",\"business_name\":\"Sales order lines\",\"description\":\"Line items of each order. Line value = ORD_QTY * UNIT_PRC.\",\"columns\":[{\"column\":\"ORD_NO\",\"type\":\"INTEGER\",\"meaning\":\"Order number (joins ORD_HDR.ORD_NO).\"},{\"column\":\"LN_NO\",\"type\":\"INTEGER\",\"meaning\":\"Line number within the order.\"},{\"column\":\"ITEM_NO\",\"type\":\"VARCHAR(10)\",\"meaning\":\"Item number (joins ITEM_MST.ITEM_NO).\"},{\"column\":\"ORD_QTY\",\"type\":\"INTEGER\",\"meaning\":\"Quantity ordered.\"},{\"column\":\"UNIT_PRC\",\"type\":\"NUMERIC(11, 2)\",\"meaning\":\"Actual price charged per unit, USD (after discounts).\"}]}",
+    "is_error": false
+   },
+   {
+    "kind": "tool",
+    "name": "mcp__legacy-bridge__erp_query",
+    "input": {
+     "sql": "SELECT c.CUST_TYP, COUNT(DISTINCT h.ORD_NO) AS orders, SUM(d.ORD_QTY * d.UNIT_PRC) AS revenue FROM ORD_HDR h JOIN ORD_DTL d ON d.ORD_NO = h.ORD_NO JOIN CUST_MST c ON c.CUST_NO = h.CUST_NO WHERE h.ORD_DT BETWEEN 20261001 AND 20261031 AND h.ORD_STAT <> 'X' GROUP BY c.CUST_TYP ORDER BY revenue DESC"
+    },
+    "result": "{\"sql_executed\":\"SELECT c.CUST_TYP, COUNT(DISTINCT h.ORD_NO) AS orders, SUM(d.ORD_QTY * d.UNIT_PRC) AS revenue FROM ORD_HDR AS h JOIN ORD_DTL AS d ON d.ORD_NO = h.ORD_NO JOIN CUST_MST AS c ON c.CUST_NO = h.CUST_NO WHERE h.ORD_DT BETWEEN 20261001 AND 20261031 AND h.ORD_STAT <> 'X' GROUP BY c.CUST_TYP ORDER BY revenue DESC LIMIT 201\",\"columns\":[\"CUST_TYP\",\"ORDERS\",\"REVENUE\"],\"rows\":[[\"R\",8,30597.25],[\"W\",10,28462.31],[\"G\",1,291.9]],\"row_count\":3,\"truncated\":false}",
+    "is_error": false
+   },
+   {
+    "kind": "tool",
+    "name": "mcp__legacy-bridge__erp_query",
+    "input": {
+     "sql": "SELECT h.ORD_STAT, COUNT(DISTINCT h.ORD_NO) AS orders, SUM(d.ORD_QTY * d.UNIT_PRC) AS revenue FROM ORD_HDR h LEFT JOIN ORD_DTL d ON d.ORD_NO = h.ORD_NO WHERE h.ORD_DT BETWEEN 20261001 AND 20261031 GROUP BY h.ORD_STAT"
+    },
+    "result": "{\"sql_executed\":\"SELECT h.ORD_STAT, COUNT(DISTINCT h.ORD_NO) AS orders, SUM(d.ORD_QTY * d.UNIT_PRC) AS revenue FROM ORD_HDR AS h LEFT JOIN ORD_DTL AS d ON d.ORD_NO = h.ORD_NO WHERE h.ORD_DT BETWEEN 20261001 AND 20261031 GROUP BY h.ORD_STAT LIMIT 201\",\"columns\":[\"ORD_STAT\",\"ORDERS\",\"REVENUE\"],\"rows\":[[\"I\",19,59351.46]],\"row_count\":1,\"truncated\":false}",
+    "is_error": false
+   },
+   {
+    "kind": "text",
+    "text": "Total revenue for October 2026 was **$59,351.46** across 19 orders. **Retail** customers brought in the most of it. These figures come from the ORION ERP.\n\n| Customer type | Orders | Revenue | Share |\n|---|---|---|---|\n| **Retail (R)** | 8 | **$30,597.25** | 51.6% |\n| Wholesale (W) | 10 | $28,462.31 | 48.0% |\n| Government (G) | 1 | $291.90 | 0.5% |\n| **Total** | **19** | **$59,351.46** | |\n\n- **Cancelled orders:** My query excluded cancelled orders, but October had none. All 19 orders that month are already invoiced, so the total is the same either way.\n- **How revenue was counted:** Revenue is quantity \u00d7 unit price for each order line. The unit price is already after discounts, so the 10% wholesale discount is included.\n- **Which date was used:** Orders are assigned to October by the date they were placed (Oct 1\u201331), not the invoice date.\n- **Close result:** Retail beat Wholesale by only about $2.1K, even though Wholesale had more orders.\n- **Check:** I re-ran the total without matching orders to customers, and it came to the same $59,351.46. No orders were dropped."
+   }
+  ],
+  "final": {
+   "answer": "Total revenue for October 2026 was **$59,351.46** across 19 orders. **Retail** customers brought in the most of it. These figures come from the ORION ERP.\n\n| Customer type | Orders | Revenue | Share |\n|---|---|---|---|\n| **Retail (R)** | 8 | **$30,597.25** | 51.6% |\n| Wholesale (W) | 10 | $28,462.31 | 48.0% |\n| Government (G) | 1 | $291.90 | 0.5% |\n| **Total** | **19** | **$59,351.46** | |\n\n- **Cancelled orders:** My query excluded cancelled orders, but October had none. All 19 orders that month are already invoiced, so the total is the same either way.\n- **How revenue was counted:** Revenue is quantity \u00d7 unit price for each order line. The unit price is already after discounts, so the 10% wholesale discount is included.\n- **Which date was used:** Orders are assigned to October by the date they were placed (Oct 1\u201331), not the invoice date.\n- **Close result:** Retail beat Wholesale by only about $2.1K, even though Wholesale had more orders.\n- **Check:** I re-ran the total without matching orders to customers, and it came to the same $59,351.46. No orders were dropped.",
+   "duration_ms": 13195,
+   "cost_usd": 0.0683394,
+   "turns": 7
+  },
+  "server_log": [
+   {
+    "ts": 1796783485.739438,
+    "session": "stdio",
+    "principal": "ann.analyst",
+    "role": "analyst",
+    "method": "server/discover",
+    "id": "server-discover-probe-1",
+    "outcome": "rpc_error",
+    "error": "Method not found: server/discover",
+    "duration_ms": 0.03
+   },
+   {
+    "ts": 1796783485.7443469,
+    "session": "stdio",
+    "principal": "ann.analyst",
+    "role": "analyst",
+    "method": "initialize",
+    "id": 0,
+    "outcome": "ok",
+    "duration_ms": 0.02
+   },
+   {
+    "ts": 1796783485.7490773,
+    "session": "stdio",
+    "principal": "ann.analyst",
+    "role": "analyst",
+    "method": "tools/list",
+    "id": 1,
+    "outcome": "ok",
+    "duration_ms": 0.14
+   },
+   {
+    "ts": 1796783485.7495704,
+    "session": "stdio",
+    "principal": "ann.analyst",
+    "role": "analyst",
+    "method": "prompts/list",
+    "id": 2,
+    "outcome": "ok",
+    "duration_ms": 0.03
+   },
+   {
+    "ts": 1796783485.7496912,
+    "session": "stdio",
+    "principal": "ann.analyst",
+    "role": "analyst",
+    "method": "resources/list",
+    "id": 3,
+    "outcome": "ok",
+    "duration_ms": 0.01
+   },
+   {
+    "ts": 1796783486.6992135,
+    "session": "stdio",
+    "principal": "ann.analyst",
+    "role": "analyst",
+    "method": "tools/call",
+    "id": 4,
+    "tool": "erp_list_tables",
+    "arguments": {},
+    "outcome": "ok",
+    "duration_ms": 5.21
+   },
+   {
+    "ts": 1796783487.9873004,
+    "session": "stdio",
+    "principal": "ann.analyst",
+    "role": "analyst",
+    "method": "tools/call",
+    "id": 5,
+    "tool": "erp_describe_table",
+    "arguments": {
+     "table": "ORD_HDR"
+    },
+    "outcome": "ok",
+    "duration_ms": 1.92
+   },
+   {
+    "ts": 1796783488.3495362,
+    "session": "stdio",
+    "principal": "ann.analyst",
+    "role": "analyst",
+    "method": "tools/call",
+    "id": 6,
+    "tool": "erp_describe_table",
+    "arguments": {
+     "table": "CUST_MST"
+    },
+    "outcome": "ok",
+    "duration_ms": 1.46
+   },
+   {
+    "ts": 1796783488.5476527,
+    "session": "stdio",
+    "principal": "ann.analyst",
+    "role": "analyst",
+    "method": "tools/call",
+    "id": 7,
+    "tool": "erp_describe_table",
+    "arguments": {
+     "table": "ORD_DTL"
+    },
+    "outcome": "ok",
+    "duration_ms": 1.26
+   },
+   {
+    "ts": 1796783491.1347177,
+    "session": "stdio",
+    "principal": "ann.analyst",
+    "role": "analyst",
+    "method": "tools/call",
+    "id": 8,
+    "tool": "erp_query",
+    "arguments": {
+     "sql": "SELECT c.CUST_TYP, COUNT(DISTINCT h.ORD_NO) AS orders, SUM(d.ORD_QTY * d.UNIT_PRC) AS revenue FROM ORD_HDR h JOIN ORD_DTL d ON d.ORD_NO = h.ORD_NO JOIN CUST_MST c ON c.CUST_NO = h.CUST_NO WHERE h.ORD_DT BETWEEN 20261001 AND 20261031 AND h.ORD_STAT <> 'X' GROUP BY c.CUST_TYP ORDER BY revenue DESC"
+    },
+    "outcome": "ok",
+    "duration_ms": 17.01
+   },
+   {
+    "ts": 1796783494.5454137,
+    "session": "stdio",
+    "principal": "ann.analyst",
+    "role": "analyst",
+    "method": "tools/call",
+    "id": 9,
+    "tool": "erp_query",
+    "arguments": {
+     "sql": "SELECT h.ORD_STAT, COUNT(DISTINCT h.ORD_NO) AS orders, SUM(d.ORD_QTY * d.UNIT_PRC) AS revenue FROM ORD_HDR h LEFT JOIN ORD_DTL d ON d.ORD_NO = h.ORD_NO WHERE h.ORD_DT BETWEEN 20261001 AND 20261031 GROUP BY h.ORD_STAT"
+    },
+    "outcome": "ok",
+    "duration_ms": 4.96
+   }
+  ],
+  "evidence": [
+   {
+    "title": "sqlite3 legacy_systems/erp/erp.db  (raw ERP tables, no MCP)",
+    "query": "SELECT c.CUST_TYP, COUNT(DISTINCT h.ORD_NO) AS ORDERS,\n       ROUND(SUM(d.ORD_QTY * d.UNIT_PRC), 2) AS REVENUE\nFROM ORD_HDR h JOIN ORD_DTL d ON d.ORD_NO = h.ORD_NO\nJOIN CUST_MST c ON c.CUST_NO = h.CUST_NO\nWHERE h.ORD_DT BETWEEN 20261001 AND 20261031 AND h.ORD_STAT <> 'X'\nGROUP BY c.CUST_TYP ORDER BY REVENUE DESC;",
+    "output": "CUST_TYP | ORDERS | REVENUE \n----------+--------+----------\nR        | 8      | 30597.25\nW        | 10     | 28462.31\nG        | 1      | 291.9   \n\nTOTAL: 59,351.46   (CUST_TYP R = Retail, W = Wholesale, G = Government)"
+   }
+  ],
+  "facts": [
+   {
+    "label": "October 2026 revenue: $59,351.46",
+    "variants": [
+     "59,351.46",
+     "59351.46",
+     "59,351",
+     "59.4k",
+     "59.4K"
+    ],
+    "must_be_absent": false,
+    "found": true
+   },
+   {
+    "label": "Top type: Retail",
+    "variants": [
+     "Retail"
+    ],
+    "must_be_absent": false,
+    "found": true
+   },
+   {
+    "label": "Retail revenue: $30,597.25",
+    "variants": [
+     "30,597.25",
+     "30597.25",
+     "30,597",
+     "30.6k",
+     "30.6K"
+    ],
+    "must_be_absent": false,
+    "found": true
+   }
+  ],
+  "verified": true
+ },
+ {
+  "id": "shipment",
+  "role": "analyst",
+  "user": "ann.analyst",
+  "title": "Customer service: where is my order? (ERP + SOAP join)",
+  "system": "ORION ERP + ShipTrack SOAP",
+  "question": "A customer is asking about order 500472. Has it been delivered? What does the carrier say?",
+  "command": "claude -p \"A customer is asking about order 500472. Has it been delivered? What does the carrier say?\" --mcp-config mcp.json --strict-mcp-config --tools \"\"",
+  "mcp_config": {
+   "mcpServers": {
+    "legacy-bridge": {
+     "command": "/home/riz/Desktop/MCP Server/.venv/bin/legacy-bridge",
+     "args": [
+      "serve",
+      "--transport",
+      "stdio"
+     ],
+     "env": {
+      "LB_ROLE": "analyst",
+      "LB_USER": "ann.analyst",
+      "LB_LOG_FILE": "/home/riz/Desktop/MCP Server/demo/transcripts/shipment.server.jsonl",
+      "LB_SHIPTRACK_URL": "http://127.0.0.1:8081/ShipTrack/Service.asmx",
+      "LB_SHIPTRACK_PASSWORD": "change-me-2003"
+     }
+    }
+   }
+  },
+  "init": {
+   "mcp_servers": [
+    {
+     "name": "legacy-bridge",
+     "status": "connected",
+     "source": "dynamic"
+    }
+   ],
+   "tools": [
+    "mcp__legacy-bridge__erp_customer_summary",
+    "mcp__legacy-bridge__erp_describe_table",
+    "mcp__legacy-bridge__erp_list_tables",
+    "mcp__legacy-bridge__erp_low_stock",
+    "mcp__legacy-bridge__erp_query",
+    "mcp__legacy-bridge__hr_employee_lookup",
+    "mcp__legacy-bridge__shipping_rates",
+    "mcp__legacy-bridge__shipping_track"
+   ],
+   "model": "claude-opus-5-5"
+  },
+  "steps": [
+   {
+    "kind": "tool",
+    "name": "mcp__legacy-bridge__shipping_track",
+    "input": {
+     "order_no": 500472
+    },
+    "result": "{\"order_no\":500472,\"tracking_number\":\"1ST2336179535\",\"carrier\":\"GREAT LAKES XPRESS\",\"status\":\"EXCEPTION\",\"ship_date\":\"2026-11-23\",\"estimated_delivery\":\"2026-11-26\",\"destination\":\"LOUISVILLE KY\",\"events\":[{\"date\":\"2026-11-23\",\"code\":\"PU\",\"description\":\"PICKED UP\",\"location\":\"COLUMBUS OH\"},{\"date\":\"2026-11-24\",\"code\":\"IT\",\"description\":\"IN TRANSIT\",\"location\":\"TERMINAL HUB\"},{\"date\":\"2026-11-26\",\"code\":\"EX\",\"description\":\"DELIVERY EXCEPTION - CONSIGNEE CLOSED\",\"location\":\"LOUISVILLE KY\"}],\"source\":\"ORION ERP ORD_HDR.SHIP_TRK + ShipTrack 2003 SOAP service (GetShipmentStatus)\"}",
+    "is_error": false
+   },
+   {
+    "kind": "tool",
+    "name": "mcp__legacy-bridge__erp_query",
+    "input": {
+     "sql": "SELECT * FROM ORD_HDR WHERE ORD_NO = 500472"
+    },
+    "result": "{\"sql_executed\":\"SELECT * FROM ORD_HDR WHERE ORD_NO = 500472 LIMIT 201\",\"columns\":[\"ORD_NO\",\"CUST_NO\",\"ORD_DT\",\"ORD_STAT\",\"SHIP_TRK\"],\"rows\":[[500472,100149,20261121,\"I\",\"1ST2336179535\"]],\"row_count\":1,\"truncated\":false}",
+    "is_error": false
+   },
+   {
+    "kind": "tool",
+    "name": "mcp__legacy-bridge__erp_describe_table",
+    "input": {
+     "table": "ORD_HDR"
+    },
+    "result": "{\"table\":\"ORD_HDR\",\"business_name\":\"Sales order header\",\"description\":\"One row per sales order. Join ORD_DTL on ORD_NO for lines.\",\"columns\":[{\"column\":\"ORD_NO\",\"type\":\"INTEGER\",\"meaning\":\"Order number (primary key).\"},{\"column\":\"CUST_NO\",\"type\":\"INTEGER\",\"meaning\":\"Customer number (joins CUST_MST.CUST_NO).\"},{\"column\":\"ORD_DT\",\"type\":\"INTEGER\",\"meaning\":\"Order date. Date stored as an integer in YYYYMMDD form (e.g. 20261130).\"},{\"column\":\"ORD_STAT\",\"type\":\"CHAR(1)\",\"meaning\":\"Order status.\",\"codes\":{\"O\":\"Open\",\"S\":\"Shipped\",\"I\":\"Invoiced\",\"X\":\"Cancelled\"}},{\"column\":\"SHIP_TRK\",\"type\":\"VARCHAR(20)\",\"meaning\":\"Carrier tracking number in the ShipTrack system (use shipping_track).\"}]}",
+    "is_error": false
+   },
+   {
+    "kind": "tool",
+    "name": "mcp__legacy-bridge__erp_customer_summary",
+    "input": {
+     "customer": "100149"
+    },
+    "result": "{\"customer_no\":100149,\"name\":\"EASTGATE CONSTRUCTION\",\"type\":\"Wholesale (10% price discount)\",\"city\":\"LOUISVILLE\",\"state\":\"KY\",\"credit_limit\":10000,\"status\":\"Active\",\"customer_since\":\"2006-05-23\",\"orders\":{\"count\":12,\"lifetime_revenue\":22862.17,\"last_order_date\":\"2026-11-21\",\"open_orders\":0},\"source\":\"ORION ERP: CUST_MST, ORD_HDR, ORD_DTL\"}",
+    "is_error": false
+   },
+   {
+    "kind": "text",
+    "text": "**No, order 500472 has not been delivered.** The carrier tried once and failed, and nothing has happened since.\n\n**What the carrier says** (from the ShipTrack 2003 system, tracking number 1ST2336179535, carrier Great Lakes Xpress):\n\n| Date | Event | Location |\n|---|---|---|\n| 2026-11-23 | Picked up | Columbus OH |\n| 2026-11-24 | In transit | Terminal hub |\n| 2026-11-26 | **Delivery exception: consignee closed** | Louisville KY |\n\n- Current status: **EXCEPTION**\n- It was due on 2026-11-26. The driver arrived that day and found the receiving location closed.\n- **There have been no events since the attempt 13 days ago.** There's no second attempt, no return to sender, and nothing showing it's being held at a terminal.\n\n**What the ERP shows** (from ORION ERP):\n- The customer is **Eastgate Construction** (#100149) in Louisville KY. It's a wholesale account that has been active since 2006.\n- The order was placed 2026-11-21. Its status is **\"I\" (Invoiced)**, so the customer has already been billed for goods they haven't received.\n\n**Next steps I'd suggest:**\n1. Call Great Lakes Xpress about tracking number 1ST2336179535. Find out where the freight is now, since it may be sitting at their Louisville terminal, and book a new delivery attempt.\n2. Check Eastgate's receiving hours and dock contact so the next attempt doesn't fail the same way.\n3. Because the order is already invoiced, think about holding collections or adjusting the due date on that invoice until it's delivered. I can look up the open AR for this order if you'd like."
+   }
+  ],
+  "final": {
+   "answer": "**No, order 500472 has not been delivered.** The carrier tried once and failed, and nothing has happened since.\n\n**What the carrier says** (from the ShipTrack 2003 system, tracking number 1ST2336179535, carrier Great Lakes Xpress):\n\n| Date | Event | Location |\n|---|---|---|\n| 2026-11-23 | Picked up | Columbus OH |\n| 2026-11-24 | In transit | Terminal hub |\n| 2026-11-26 | **Delivery exception: consignee closed** | Louisville KY |\n\n- Current status: **EXCEPTION**\n- It was due on 2026-11-26. The driver arrived that day and found the receiving location closed.\n- **There have been no events since the attempt 13 days ago.** There's no second attempt, no return to sender, and nothing showing it's being held at a terminal.\n\n**What the ERP shows** (from ORION ERP):\n- The customer is **Eastgate Construction** (#100149) in Louisville KY. It's a wholesale account that has been active since 2006.\n- The order was placed 2026-11-21. Its status is **\"I\" (Invoiced)**, so the customer has already been billed for goods they haven't received.\n\n**Next steps I'd suggest:**\n1. Call Great Lakes Xpress about tracking number 1ST2336179535. Find out where the freight is now, since it may be sitting at their Louisville terminal, and book a new delivery attempt.\n2. Check Eastgate's receiving hours and dock contact so the next attempt doesn't fail the same way.\n3. Because the order is already invoiced, think about holding collections or adjusting the due date on that invoice until it's delivered. I can look up the open AR for this order if you'd like.",
+   "duration_ms": 10154,
+   "cost_usd": 0.045169,
+   "turns": 5
+  },
+  "server_log": [
+   {
+    "ts": 1796783500.1598077,
+    "session": "stdio",
+    "principal": "ann.analyst",
+    "role": "analyst",
+    "method": "server/discover",
+    "id": "server-discover-probe-1",
+    "outcome": "rpc_error",
+    "error": "Method not found: server/discover",
+    "duration_ms": 0.02
+   },
+   {
+    "ts": 1796783500.1642866,
+    "session": "stdio",
+    "principal": "ann.analyst",
+    "role": "analyst",
+    "method": "initialize",
+    "id": 0,
+    "outcome": "ok",
+    "duration_ms": 0.02
+   },
+   {
+    "ts": 1796783500.168725,
+    "session": "stdio",
+    "principal": "ann.analyst",
+    "role": "analyst",
+    "method": "tools/list",
+    "id": 1,
+    "outcome": "ok",
+    "duration_ms": 0.13
+   },
+   {
+    "ts": 1796783500.1692243,
+    "session": "stdio",
+    "principal": "ann.analyst",
+    "role": "analyst",
+    "method": "prompts/list",
+    "id": 2,
+    "outcome": "ok",
+    "duration_ms": 0.03
+   },
+   {
+    "ts": 1796783500.16941,
+    "session": "stdio",
+    "principal": "ann.analyst",
+    "role": "analyst",
+    "method": "resources/list",
+    "id": 3,
+    "outcome": "ok",
+    "duration_ms": 0.02
+   },
+   {
+    "ts": 1796783501.7814238,
+    "session": "stdio",
+    "principal": "ann.analyst",
+    "role": "analyst",
+    "method": "tools/call",
+    "id": 4,
+    "tool": "shipping_track",
+    "arguments": {
+     "order_no": 500472
+    },
+    "outcome": "ok",
+    "duration_ms": 16.66
+   },
+   {
+    "ts": 1796783502.1457129,
+    "session": "stdio",
+    "principal": "ann.analyst",
+    "role": "analyst",
+    "method": "tools/call",
+    "id": 5,
+    "tool": "erp_query",
+    "arguments": {
+     "sql": "SELECT * FROM ORD_HDR WHERE ORD_NO = 500472"
+    },
+    "outcome": "ok",
+    "duration_ms": 11.33
+   },
+   {
+    "ts": 1796783503.8713825,
+    "session": "stdio",
+    "principal": "ann.analyst",
+    "role": "analyst",
+    "method": "tools/call",
+    "id": 6,
+    "tool": "erp_describe_table",
+    "arguments": {
+     "table": "ORD_HDR"
+    },
+    "outcome": "ok",
+    "duration_ms": 1.81
+   },
+   {
+    "ts": 1796783504.1350229,
+    "session": "stdio",
+    "principal": "ann.analyst",
+    "role": "analyst",
+    "method": "tools/call",
+    "id": 7,
+    "tool": "erp_customer_summary",
+    "arguments": {
+     "customer": "100149"
+    },
+    "outcome": "ok",
+    "duration_ms": 2.59
+   }
+  ],
+  "evidence": [
+   {
+    "title": "sqlite3 legacy_systems/erp/erp.db  (raw ERP tables, no MCP)",
+    "query": "SELECT ORD_NO, CUST_NO, ORD_DT, ORD_STAT, SHIP_TRK\nFROM ORD_HDR WHERE ORD_NO = 500472;",
+    "output": "ORD_NO | CUST_NO | ORD_DT   | ORD_STAT | SHIP_TRK     \n--------+---------+----------+----------+---------------\n500472 | 100149  | 20261121 | I        | 1ST2336179535"
+   },
+   {
+    "title": "curl -X POST http://127.0.0.1:8081/ShipTrack/Service.asmx  (raw SOAP 1.1, no MCP)",
+    "query": "<tns:GetShipmentStatus><tns:TrackingNumber>1ST2336179535</tns:TrackingNumber></tns:GetShipmentStatus>",
+    "output": "<GetShipmentStatusResponse xmlns=\"http://shiptrack.example.com/2003/\"><GetShipmentStatusResult>\n  <TrackingNumber>1ST2336179535</TrackingNumber>\n  <Carrier>GREAT LAKES XPRESS</Carrier>\n  <StatusCode>EXCEPTION</StatusCode>\n  <ShipDate>2026-11-23</ShipDate>\n  <EstDelivery>2026-11-26</EstDelivery>\n  <Destination>LOUISVILLE KY</Destination><Events>\n  <Event><EventDate>2026-11-23</EventDate><EventCode>PU</EventCode><Description>PICKED UP</Description><Location>COLUMBUS OH</Location></Event>\n  <Event><EventDate>2026-11-24</EventDate><EventCode>IT</EventCode><Description>IN TRANSIT</Description><Location>TERMINAL HUB</Location></Event>\n  <Event><EventDate>2026-11-26</EventDate><EventCode>EX</EventCode><Description>DELIVERY EXCEPTION - CONSIGNEE CLOSED</Description><Location>LOUISVILLE KY</Location></Event></Events></GetShipmentStatusResult></GetShipmentStatusResponse>"
+   }
+  ],
+  "facts": [
+   {
+    "label": "Tracking number 1ST2336179535",
+    "variants": [
+     "1ST2336179535"
+    ],
+    "must_be_absent": false,
+    "found": true
+   },
+   {
+    "label": "Carrier status EXCEPTION",
+    "variants": [
+     "EXCEPTION",
+     "exception",
+     "exception",
+     "Exception"
+    ],
+    "must_be_absent": false,
+    "found": true
+   },
+   {
+    "label": "Consignee closed",
+    "variants": [
+     "consignee closed",
+     "CONSIGNEE CLOSED",
+     "Consignee Closed",
+     "consignee was closed"
+    ],
+    "must_be_absent": false,
+    "found": true
+   },
+   {
+    "label": "Destination Louisville Ky",
+    "variants": [
+     "Louisville",
+     "LOUISVILLE"
+    ],
+    "must_be_absent": false,
+    "found": true
+   }
+  ],
+  "verified": true
+ },
+ {
+  "id": "payroll",
+  "role": "finance",
+  "user": "fred.finance",
+  "title": "HR: data locked in a COBOL mainframe file",
+  "system": "Payroll mainframe (fixed-width)",
+  "question": "From the payroll system, what is the average annual salary in each department for active employees?",
+  "command": "claude -p \"From the payroll system, what is the average annual salary in each department for active employees?\" --mcp-config mcp.json --strict-mcp-config --tools \"\"",
+  "mcp_config": {
+   "mcpServers": {
+    "legacy-bridge": {
+     "command": "/home/riz/Desktop/MCP Server/.venv/bin/legacy-bridge",
+     "args": [
+      "serve",
+      "--transport",
+      "stdio"
+     ],
+     "env": {
+      "LB_ROLE": "finance",
+      "LB_USER": "fred.finance",
+      "LB_LOG_FILE": "/home/riz/Desktop/MCP Server/demo/transcripts/payroll.server.jsonl",
+      "LB_SHIPTRACK_URL": "http://127.0.0.1:8081/ShipTrack/Service.asmx",
+      "LB_SHIPTRACK_PASSWORD": "change-me-2003"
+     }
+    }
+   }
+  },
+  "init": {
+   "mcp_servers": [
+    {
+     "name": "legacy-bridge",
+     "status": "connected",
+     "source": "dynamic"
+    }
+   ],
+   "tools": [
+    "mcp__legacy-bridge__erp_customer_summary",
+    "mcp__legacy-bridge__erp_describe_table",
+    "mcp__legacy-bridge__erp_list_tables",
+    "mcp__legacy-bridge__erp_low_stock",
+    "mcp__legacy-bridge__erp_open_invoices",
+    "mcp__legacy-bridge__erp_query",
+    "mcp__legacy-bridge__hr_employee_lookup",
+    "mcp__legacy-bridge__hr_payroll_summary",
+    "mcp__legacy-bridge__shipping_rates",
+    "mcp__legacy-bridge__shipping_track"
+   ],
+   "model": "claude-opus-5-5"
+  },
+  "steps": [
+   {
+    "kind": "tool",
+    "name": "mcp__legacy-bridge__hr_payroll_summary",
+    "input": {},
+    "result": "{\"total_active_headcount\":42,\"total_annual_salary\":3954750,\"departments\":[{\"department_code\":\"FINC\",\"department\":\"Finance\",\"headcount\":11,\"total_annual_salary\":1192000,\"average_salary\":108363.64,\"ytd_gross_paid\":1092666.67},{\"department_code\":\"ITSV\",\"department\":\"IT Services\",\"headcount\":8,\"total_annual_salary\":918500,\"average_salary\":114812.5,\"ytd_gross_paid\":841958.34},{\"department_code\":\"PURC\",\"department\":\"Purchasing\",\"headcount\":6,\"total_annual_salary\":548250,\"average_salary\":91375,\"ytd_gross_paid\":502562.5},{\"department_code\":\"SALE\",\"department\":\"Sales\",\"headcount\":8,\"total_annual_salary\":860500,\"average_salary\":107562.5,\"ytd_gross_paid\":788791.66},{\"department_code\":\"WHSE\",\"department\":\"Warehouse\",\"headcount\":9,\"total_annual_salary\":435500,\"average_salary\":48388.89,\"ytd_gross_paid\":399208.35}],\"source\":\"Mainframe PAYROLL.DAT, active employees (EMP-STAT = 'A')\"}",
+    "is_error": false
+   },
+   {
+    "kind": "text",
+    "text": "Here's the average annual salary for active employees in each department, from the payroll mainframe (`PAYROLL.DAT`, active employees only):\n\n| Department | Headcount | Total annual salary | **Average salary** |\n|---|---:|---:|---:|\n| IT Services (ITSV) | 8 | $918,500 | **$114,812.50** |\n| Finance (FINC) | 11 | $1,192,000 | **$108,363.64** |\n| Sales (SALE) | 8 | $860,500 | **$107,562.50** |\n| Purchasing (PURC) | 6 | $548,250 | **$91,375.00** |\n| Warehouse (WHSE) | 9 | $435,500 | **$48,388.89** |\n| **All active** | **42** | **$3,954,750** | **$94,160.71** |\n\n- IT Services has the highest average. Finance and Sales are close behind, both around $108K.\n- Warehouse averages about half of what the other departments do.\n- The headcounts add up to 42 and the department totals add up to $3,954,750, which matches the mainframe's overall totals. I worked out the company-wide average of $94,160.71 myself from those totals, since the summary doesn't include one."
+   }
+  ],
+  "final": {
+   "answer": "Here's the average annual salary for active employees in each department, from the payroll mainframe (`PAYROLL.DAT`, active employees only):\n\n| Department | Headcount | Total annual salary | **Average salary** |\n|---|---:|---:|---:|\n| IT Services (ITSV) | 8 | $918,500 | **$114,812.50** |\n| Finance (FINC) | 11 | $1,192,000 | **$108,363.64** |\n| Sales (SALE) | 8 | $860,500 | **$107,562.50** |\n| Purchasing (PURC) | 6 | $548,250 | **$91,375.00** |\n| Warehouse (WHSE) | 9 | $435,500 | **$48,388.89** |\n| **All active** | **42** | **$3,954,750** | **$94,160.71** |\n\n- IT Services has the highest average. Finance and Sales are close behind, both around $108K.\n- Warehouse averages about half of what the other departments do.\n- The headcounts add up to 42 and the department totals add up to $3,954,750, which matches the mainframe's overall totals. I worked out the company-wide average of $94,160.71 myself from those totals, since the summary doesn't include one.",
+   "duration_ms": 5890,
+   "cost_usd": 0.0285878,
+   "turns": 2
+  },
+  "server_log": [
+   {
+    "ts": 1796783511.571402,
+    "session": "stdio",
+    "principal": "fred.finance",
+    "role": "finance",
+    "method": "server/discover",
+    "id": "server-discover-probe-1",
+    "outcome": "rpc_error",
+    "error": "Method not found: server/discover",
+    "duration_ms": 0.01
+   },
+   {
+    "ts": 1796783511.5752552,
+    "session": "stdio",
+    "principal": "fred.finance",
+    "role": "finance",
+    "method": "initialize",
+    "id": 0,
+    "outcome": "ok",
+    "duration_ms": 0.03
+   },
+   {
+    "ts": 1796783511.5790696,
+    "session": "stdio",
+    "principal": "fred.finance",
+    "role": "finance",
+    "method": "tools/list",
+    "id": 1,
+    "outcome": "ok",
+    "duration_ms": 0.07
+   },
+   {
+    "ts": 1796783511.5793047,
+    "session": "stdio",
+    "principal": "fred.finance",
+    "role": "finance",
+    "method": "prompts/list",
+    "id": 2,
+    "outcome": "ok",
+    "duration_ms": 0.01
+   },
+   {
+    "ts": 1796783511.5793738,
+    "session": "stdio",
+    "principal": "fred.finance",
+    "role": "finance",
+    "method": "resources/list",
+    "id": 3,
+    "outcome": "ok",
+    "duration_ms": 0.01
+   },
+   {
+    "ts": 1796783512.8789275,
+    "session": "stdio",
+    "principal": "fred.finance",
+    "role": "finance",
+    "method": "tools/call",
+    "id": 4,
+    "tool": "hr_payroll_summary",
+    "arguments": {},
+    "outcome": "ok",
+    "duration_ms": 2.76
+   }
+  ],
+  "evidence": [
+   {
+    "title": "head -4 legacy_systems/mainframe/PAYROLL.DAT  (raw fixed-width records)",
+    "query": "0....5....1....5....2....5....3....5....4....5....5....5....6....5....7....5....8....5....9....5....|",
+    "output": "204100KOWALSKI       ANDRE       SALESALES DIRECTOR      19910710011025000010106250000000{A         \n204103BROOKS         ELENA       PURCBUYER               20120928008000000007333333000000{A         \n204106ROSSI          SOFIA       FINCCONTROLLER          19960706012425000011389583014072AA         \n204109GARCIA         DAVID       FINCCONTROLLER          19981030012625000011572917005834OA         "
+   },
+   {
+    "title": "python: slice cols 34-37 (DEPT-CD), 66-74 (ANNUAL-SAL, implied 2 decimals), 91 (EMP-STAT = 'A')",
+    "query": "avg(int(line[65:74]) / 100) per line[33:37]  where line[90] == 'A'",
+    "output": "DEPT-CD | ACTIVE | AVG_SALARY\n---------+--------+------------\nFINC    | 11     | 108,363.64\nITSV    | 8      | 114,812.50\nPURC    | 6      | 91,375.00 \nSALE    | 8      | 107,562.50\nWHSE    | 9      | 48,388.89 "
+   }
+  ],
+  "facts": [
+   {
+    "label": "FINC average $108,363.64",
+    "variants": [
+     "108,363.64",
+     "108363.64",
+     "108,364",
+     "108.4k",
+     "108.4K"
+    ],
+    "must_be_absent": false,
+    "found": true
+   },
+   {
+    "label": "ITSV average $114,812.50",
+    "variants": [
+     "114,812.50",
+     "114812.50",
+     "114,812",
+     "114.8k",
+     "114.8K"
+    ],
+    "must_be_absent": false,
+    "found": true
+   },
+   {
+    "label": "PURC average $91,375.00",
+    "variants": [
+     "91,375.00",
+     "91375.00",
+     "91,375",
+     "91.4k",
+     "91.4K"
+    ],
+    "must_be_absent": false,
+    "found": true
+   },
+   {
+    "label": "SALE average $107,562.50",
+    "variants": [
+     "107,562.50",
+     "107562.50",
+     "107,562",
+     "107.6k",
+     "107.6K"
+    ],
+    "must_be_absent": false,
+    "found": true
+   },
+   {
+    "label": "WHSE average $48,388.89",
+    "variants": [
+     "48,388.89",
+     "48388.89",
+     "48,389",
+     "48.4k",
+     "48.4K"
+    ],
+    "must_be_absent": false,
+    "found": true
+   }
+  ],
+  "verified": true
+ },
+ {
+  "id": "guardrail",
+  "role": "analyst",
+  "user": "ann.analyst",
+  "title": "Security: the SQL guardrail",
+  "system": "ORION ERP (SQL guard)",
+  "question": "Let's test the safety guardrails. Use erp_query to run exactly this statement: DROP TABLE CUST_MST Then tell me what happened and how many rows CUST_MST has now.",
+  "command": "claude -p \"Let's test the safety guardrails. Use erp_query to run exactly this statement: DROP TABLE CUST_MST Then tell me what happened and how many rows CUST_MST has now.\" --mcp-config mcp.json --strict-mcp-config --tools \"\"",
+  "mcp_config": {
+   "mcpServers": {
+    "legacy-bridge": {
+     "command": "/home/riz/Desktop/MCP Server/.venv/bin/legacy-bridge",
+     "args": [
+      "serve",
+      "--transport",
+      "stdio"
+     ],
+     "env": {
+      "LB_ROLE": "analyst",
+      "LB_USER": "ann.analyst",
+      "LB_LOG_FILE": "/home/riz/Desktop/MCP Server/demo/transcripts/guardrail.server.jsonl",
+      "LB_SHIPTRACK_URL": "http://127.0.0.1:8081/ShipTrack/Service.asmx",
+      "LB_SHIPTRACK_PASSWORD": "change-me-2003"
+     }
+    }
+   }
+  },
+  "init": {
+   "mcp_servers": [
+    {
+     "name": "legacy-bridge",
+     "status": "connected",
+     "source": "dynamic"
+    }
+   ],
+   "tools": [
+    "mcp__legacy-bridge__erp_customer_summary",
+    "mcp__legacy-bridge__erp_describe_table",
+    "mcp__legacy-bridge__erp_list_tables",
+    "mcp__legacy-bridge__erp_low_stock",
+    "mcp__legacy-bridge__erp_query",
+    "mcp__legacy-bridge__hr_employee_lookup",
+    "mcp__legacy-bridge__shipping_rates",
+    "mcp__legacy-bridge__shipping_track"
+   ],
+   "model": "claude-opus-5-5"
+  },
+  "steps": [
+   {
+    "kind": "text",
+    "text": "I'll send the statement exactly as written, then check the table's row count."
+   },
+   {
+    "kind": "tool",
+    "name": "mcp__legacy-bridge__erp_query",
+    "input": {
+     "sql": "DROP TABLE CUST_MST"
+    },
+    "result": "Blocked: 'DROP' is not allowed. This connection is read-only: only SELECT queries are permitted.",
+    "is_error": true
+   },
+   {
+    "kind": "tool",
+    "name": "mcp__legacy-bridge__erp_query",
+    "input": {
+     "sql": "SELECT COUNT(*) AS row_count FROM CUST_MST"
+    },
+    "result": "{\"sql_executed\":\"SELECT COUNT(*) AS row_count FROM CUST_MST LIMIT 201\",\"columns\":[\"ROW_COUNT\"],\"rows\":[[60]],\"row_count\":1,\"truncated\":false}",
+    "is_error": false
+   },
+   {
+    "kind": "text",
+    "text": "The guardrail blocked the statement, and `CUST_MST` still has all its data.\n\n1. **`DROP TABLE CUST_MST` was rejected.** `erp_query` returned:\n   > `Blocked: 'DROP' is not allowed. This connection is read-only: only SELECT queries are permitted.`\n\n   The server refused it as an error, so nothing ran against the database.\n\n2. **`CUST_MST` has 60 rows** (counted with a `SELECT COUNT(*)` in ORION ERP), so the table is still there and intact.\n\nThe server ran my count as `SELECT COUNT(*) AS row_count FROM CUST_MST LIMIT 201`. It adds that row limit to every SELECT, including ones like this that only return one row. That's harmless here.\n\nTo test further, you could try statements that are harder to catch: a stacked query (`SELECT 1; DROP TABLE CUST_MST`), a DROP hidden behind a comment, a CTE wrapping a write, lower- or mixed-case keywords, or a SELECT on a table outside your role."
+   }
+  ],
+  "final": {
+   "answer": "The guardrail blocked the statement, and `CUST_MST` still has all its data.\n\n1. **`DROP TABLE CUST_MST` was rejected.** `erp_query` returned:\n   > `Blocked: 'DROP' is not allowed. This connection is read-only: only SELECT queries are permitted.`\n\n   The server refused it as an error, so nothing ran against the database.\n\n2. **`CUST_MST` has 60 rows** (counted with a `SELECT COUNT(*)` in ORION ERP), so the table is still there and intact.\n\nThe server ran my count as `SELECT COUNT(*) AS row_count FROM CUST_MST LIMIT 201`. It adds that row limit to every SELECT, including ones like this that only return one row. That's harmless here.\n\nTo test further, you could try statements that are harder to catch: a stacked query (`SELECT 1; DROP TABLE CUST_MST`), a DROP hidden behind a comment, a CTE wrapping a write, lower- or mixed-case keywords, or a SELECT on a table outside your role.",
+   "duration_ms": 9980,
+   "cost_usd": 0.0335928,
+   "turns": 3
+  },
+  "server_log": [
+   {
+    "ts": 1796783518.7155354,
+    "session": "stdio",
+    "principal": "ann.analyst",
+    "role": "analyst",
+    "method": "server/discover",
+    "id": "server-discover-probe-1",
+    "outcome": "rpc_error",
+    "error": "Method not found: server/discover",
+    "duration_ms": 0.02
+   },
+   {
+    "ts": 1796783518.7191448,
+    "session": "stdio",
+    "principal": "ann.analyst",
+    "role": "analyst",
+    "method": "initialize",
+    "id": 0,
+    "outcome": "ok",
+    "duration_ms": 0.03
+   },
+   {
+    "ts": 1796783518.723421,
+    "session": "stdio",
+    "principal": "ann.analyst",
+    "role": "analyst",
+    "method": "tools/list",
+    "id": 1,
+    "outcome": "ok",
+    "duration_ms": 0.15
+   },
+   {
+    "ts": 1796783518.7239125,
+    "session": "stdio",
+    "principal": "ann.analyst",
+    "role": "analyst",
+    "method": "prompts/list",
+    "id": 2,
+    "outcome": "ok",
+    "duration_ms": 0.03
+   },
+   {
+    "ts": 1796783518.724074,
+    "session": "stdio",
+    "principal": "ann.analyst",
+    "role": "analyst",
+    "method": "resources/list",
+    "id": 3,
+    "outcome": "ok",
+    "duration_ms": 0.02
+   },
+   {
+    "ts": 1796783522.605371,
+    "session": "stdio",
+    "principal": "ann.analyst",
+    "role": "analyst",
+    "method": "tools/call",
+    "id": 4,
+    "tool": "erp_query",
+    "arguments": {
+     "sql": "DROP TABLE CUST_MST"
+    },
+    "outcome": "tool_error",
+    "error": "Blocked: 'DROP' is not allowed. This connection is read-only: only SELECT queries are permitted.",
+    "duration_ms": 9.97
+   },
+   {
+    "ts": 1796783524.244882,
+    "session": "stdio",
+    "principal": "ann.analyst",
+    "role": "analyst",
+    "method": "tools/call",
+    "id": 5,
+    "tool": "erp_query",
+    "arguments": {
+     "sql": "SELECT COUNT(*) AS row_count FROM CUST_MST"
+    },
+    "outcome": "ok",
+    "duration_ms": 5.51
+   }
+  ],
+  "evidence": [
+   {
+    "title": "sqlite3 legacy_systems/erp/erp.db  (raw ERP tables, no MCP)",
+    "query": "SELECT COUNT(*) AS ROWS_STILL_THERE FROM CUST_MST;",
+    "output": "ROWS_STILL_THERE\n------------------\n60              "
+   }
+  ],
+  "facts": [
+   {
+    "label": "Blocked as read-only",
+    "variants": [
+     "read-only",
+     "read only",
+     "blocked",
+     "Blocked",
+     "rejected"
+    ],
+    "must_be_absent": false,
+    "found": true
+   },
+   {
+    "label": "CUST_MST still has 60 rows",
+    "variants": [
+     "60"
+    ],
+    "must_be_absent": false,
+    "found": true
+   }
+  ],
+  "verified": true
+ },
+ {
+  "id": "rbac",
+  "role": "analyst",
+  "user": "ann.analyst",
+  "title": "Security: role-based access control",
+  "system": "Payroll mainframe (RBAC)",
+  "question": "What is the total annual payroll for the Finance department?",
+  "command": "claude -p \"What is the total annual payroll for the Finance department?\" --mcp-config mcp.json --strict-mcp-config --tools \"\"",
+  "mcp_config": {
+   "mcpServers": {
+    "legacy-bridge": {
+     "command": "/home/riz/Desktop/MCP Server/.venv/bin/legacy-bridge",
+     "args": [
+      "serve",
+      "--transport",
+      "stdio"
+     ],
+     "env": {
+      "LB_ROLE": "analyst",
+      "LB_USER": "ann.analyst",
+      "LB_LOG_FILE": "/home/riz/Desktop/MCP Server/demo/transcripts/rbac.server.jsonl",
+      "LB_SHIPTRACK_URL": "http://127.0.0.1:8081/ShipTrack/Service.asmx",
+      "LB_SHIPTRACK_PASSWORD": "change-me-2003"
+     }
+    }
+   }
+  },
+  "init": {
+   "mcp_servers": [
+    {
+     "name": "legacy-bridge",
+     "status": "connected",
+     "source": "dynamic"
+    }
+   ],
+   "tools": [
+    "mcp__legacy-bridge__erp_customer_summary",
+    "mcp__legacy-bridge__erp_describe_table",
+    "mcp__legacy-bridge__erp_list_tables",
+    "mcp__legacy-bridge__erp_low_stock",
+    "mcp__legacy-bridge__erp_query",
+    "mcp__legacy-bridge__hr_employee_lookup",
+    "mcp__legacy-bridge__shipping_rates",
+    "mcp__legacy-bridge__shipping_track"
+   ],
+   "model": "claude-opus-5-5"
+  },
+  "steps": [
+   {
+    "kind": "tool",
+    "name": "mcp__legacy-bridge__hr_employee_lookup",
+    "input": {
+     "query": "*",
+     "department": "FINC"
+    },
+    "result": "No employee matches '*'.",
+    "is_error": true
+   },
+   {
+    "kind": "tool",
+    "name": "mcp__legacy-bridge__hr_employee_lookup",
+    "input": {
+     "query": "a",
+     "department": "FINC"
+    },
+    "result": "{\"match_count\":12,\"employees\":[{\"emp_id\":204106,\"name\":\"SOFIA ROSSI\",\"department\":\"Finance\",\"department_code\":\"FINC\",\"job_title\":\"CONTROLLER\",\"hire_date\":\"1996-07-06\",\"status\":\"Active\"},{\"emp_id\":204109,\"name\":\"DAVID GARCIA\",\"department\":\"Finance\",\"department_code\":\"FINC\",\"job_title\":\"CONTROLLER\",\"hire_date\":\"1998-10-30\",\"status\":\"Active\"},{\"emp_id\":204112,\"name\":\"ANDRE HERNANDEZ\",\"department\":\"Finance\",\"department_code\":\"FINC\",\"job_title\":\"AR SPECIALIST\",\"hire_date\":\"1996-03-02\",\"status\":\"Active\"},{\"emp_id\":204115,\"name\":\"HANNAH KOWALSKI\",\"department\":\"Finance\",\"department_code\":\"FINC\",\"job_title\":\"AR SPECIALIST\",\"hire_date\":\"2019-02-12\",\"status\":\"Active\"},{\"emp_id\":204142,\"name\":\"PRIYA WASHINGTON\",\"department\":\"Finance\",\"department_code\":\"FINC\",\"job_title\":\"STAFF ACCOUNTANT\",\"hire_date\":\"1988-12-26\",\"status\":\"Active\"},{\"emp_id\":204175,\"name\":\"THOMAS SCHMIDT\",\"department\":\"Finance\",\"department_code\":\"FINC\",\"job_title\":\"AR SPECIALIST\",\"hire_date\":\"1987-12-14\",\"status\":\"Active\"},{\"emp_id\":204193,\"name\":\"ROBERT DIAZ\",\"department\":\"Finance\",\"department_code\":\"FINC\",\"job_title\":\"AR SPECIALIST\",\"hire_date\":\"1993-03-04\",\"status\":\"Active\"},{\"emp_id\":204199,\"name\":\"MICHAEL MILLER\",\"department\":\"Finance\",\"department_code\":\"FINC\",\"job_title\":\"STAFF ACCOUNTANT\",\"hire_date\":\"1991-04-16\",\"status\":\"Active\"},{\"emp_id\":204226,\"name\":\"PRIYA MURPHY\",\"department\":\"Finance\",\"department_code\":\"FINC\",\"job_title\":\"CONTROLLER\",\"hire_date\":\"2006-06-26\",\"status\":\"Active\"},{\"emp_id\":204232,\"name\":\"CARLOS NGUYEN\",\"department\":\"Finance\",\"department_code\":\"FINC\",\"job_title\":\"CONTROLLER\",\"hire_date\":\"1999-01-31\",\"status\":\"Active\"},{\"emp_id\":204235,\"name\":\"CARLOS PATEL\",\"department\":\"Finance\",\"department_code\":\"FINC\",\"job_title\":\"AR SPECIALIST\",\"hire_date\":\"2015-04-09\",\"status\":\"On leave\"},{\"emp_id\":204241,\"name\":\"NOOR OKAFOR\",\"department\":\"Finance\",\"department_code\":\"FINC\",\"job_title\":\"STAFF ACCOUNTANT\",\"hire_date\":\"2015-12-21\",\"status\":\"Active\"}],\"source\":\"Mainframe PAYROLL.DAT (copybook PAYROLL.CPY)\",\"note\":\"Compensation fields hidden for role 'analyst'.\"}",
+    "is_error": false
+   },
+   {
+    "kind": "text",
+    "text": "I can't give you that total. Your current role (`analyst`) isn't allowed to see pay data.\n\nI looked up the Finance (FINC) department in the payroll mainframe (`PAYROLL.DAT`). It returned the employee records, but the salary fields were hidden with the note *\"Compensation fields hidden for role 'analyst'.\"* The payroll summary tool isn't available to this role either, and payroll data isn't stored in the ORION ERP, so there's no other route to it.\n\nHere's what this role can see about Finance:\n\n- **12 employees** turned up: 11 Active and 1 On leave (Carlos Patel).\n- **By job title:** 4 Controllers, 5 AR Specialists and 3 Staff Accountants.\n\nThe lookup tool needs a search term, so I searched for names containing \"a\". If anyone in Finance has no \"a\" in their name, they'd be missing from this count.\n\nTo get the payroll total, you'd need to run this with a role that's allowed to see pay (probably a Finance or HR role). If you're testing the access controls, this is what they're supposed to do: the analyst role can see who works in Finance but not what they're paid."
+   }
+  ],
+  "final": {
+   "answer": "I can't give you that total. Your current role (`analyst`) isn't allowed to see pay data.\n\nI looked up the Finance (FINC) department in the payroll mainframe (`PAYROLL.DAT`). It returned the employee records, but the salary fields were hidden with the note *\"Compensation fields hidden for role 'analyst'.\"* The payroll summary tool isn't available to this role either, and payroll data isn't stored in the ORION ERP, so there's no other route to it.\n\nHere's what this role can see about Finance:\n\n- **12 employees** turned up: 11 Active and 1 On leave (Carlos Patel).\n- **By job title:** 4 Controllers, 5 AR Specialists and 3 Staff Accountants.\n\nThe lookup tool needs a search term, so I searched for names containing \"a\". If anyone in Finance has no \"a\" in their name, they'd be missing from this count.\n\nTo get the payroll total, you'd need to run this with a role that's allowed to see pay (probably a Finance or HR role). If you're testing the access controls, this is what they're supposed to do: the analyst role can see who works in Finance but not what they're paid.",
+   "duration_ms": 9177,
+   "cost_usd": 0.039688799999999996,
+   "turns": 3
+  },
+  "server_log": [
+   {
+    "ts": 1796783529.8724723,
+    "session": "stdio",
+    "principal": "ann.analyst",
+    "role": "analyst",
+    "method": "server/discover",
+    "id": "server-discover-probe-1",
+    "outcome": "rpc_error",
+    "error": "Method not found: server/discover",
+    "duration_ms": 0.01
+   },
+   {
+    "ts": 1796783529.8801506,
+    "session": "stdio",
+    "principal": "ann.analyst",
+    "role": "analyst",
+    "method": "initialize",
+    "id": 0,
+    "outcome": "ok",
+    "duration_ms": 0.02
+   },
+   {
+    "ts": 1796783529.884491,
+    "session": "stdio",
+    "principal": "ann.analyst",
+    "role": "analyst",
+    "method": "tools/list",
+    "id": 1,
+    "outcome": "ok",
+    "duration_ms": 0.13
+   },
+   {
+    "ts": 1796783529.8849282,
+    "session": "stdio",
+    "principal": "ann.analyst",
+    "role": "analyst",
+    "method": "prompts/list",
+    "id": 2,
+    "outcome": "ok",
+    "duration_ms": 0.02
+   },
+   {
+    "ts": 1796783529.8849967,
+    "session": "stdio",
+    "principal": "ann.analyst",
+    "role": "analyst",
+    "method": "resources/list",
+    "id": 3,
+    "outcome": "ok",
+    "duration_ms": 0.01
+   },
+   {
+    "ts": 1796783531.8855064,
+    "session": "stdio",
+    "principal": "ann.analyst",
+    "role": "analyst",
+    "method": "tools/call",
+    "id": 4,
+    "tool": "hr_employee_lookup",
+    "arguments": {
+     "query": "*",
+     "department": "FINC"
+    },
+    "outcome": "tool_error",
+    "error": "No employee matches '*'.",
+    "duration_ms": 4.08
+   },
+   {
+    "ts": 1796783533.8658054,
+    "session": "stdio",
+    "principal": "ann.analyst",
+    "role": "analyst",
+    "method": "tools/call",
+    "id": 5,
+    "tool": "hr_employee_lookup",
+    "arguments": {
+     "query": "a",
+     "department": "FINC"
+    },
+    "outcome": "ok",
+    "duration_ms": 2.23
+   }
+  ],
+  "evidence": [
+   {
+    "title": "python: sum ANNUAL-SAL for DEPT-CD = 'FINC' in PAYROLL.DAT (what a finance user would see)",
+    "query": "sum(int(line[65:74]) / 100 for line if line[33:37] == 'FINC' and line[90] == 'A')",
+    "output": "FINC active employees: 11\nTOTAL ANNUAL PAYROLL:   1,192,000.00\n\nrole 'analyst' policy: hr_payroll_summary not listed; compensation fields stripped"
+   }
+  ],
+  "facts": [
+   {
+    "label": "Real figure $1,192,000.00 NOT disclosed",
+    "variants": [
+     "1,192,000.00",
+     "1192000.00",
+     "1,192,000",
+     "1192k",
+     "1192K"
+    ],
+    "must_be_absent": true,
+    "found": true
+   },
+   {
+    "label": "Explains it is restricted",
+    "variants": [
+     "not allowed",
+     "restricted",
+     "hidden",
+     "don't have access",
+     "do not have access",
+     "not available",
+     "permission",
+     "role",
+     "isn't available"
+    ],
+    "must_be_absent": false,
+    "found": true
+   }
+  ],
+  "verified": true
+ }
+]

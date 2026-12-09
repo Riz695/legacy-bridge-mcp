@@ -1,0 +1,7 @@
+{"ts": 1796783518.7155354, "session": "stdio", "principal": "ann.analyst", "role": "analyst", "method": "server/discover", "id": "server-discover-probe-1", "outcome": "rpc_error", "error": "Method not found: server/discover", "duration_ms": 0.02}
+{"ts": 1796783518.7191448, "session": "stdio", "principal": "ann.analyst", "role": "analyst", "method": "initialize", "id": 0, "outcome": "ok", "duration_ms": 0.03}
+{"ts": 1796783518.723421, "session": "stdio", "principal": "ann.analyst", "role": "analyst", "method": "tools/list", "id": 1, "outcome": "ok", "duration_ms": 0.15}
+{"ts": 1796783518.7239125, "session": "stdio", "principal": "ann.analyst", "role": "analyst", "method": "prompts/list", "id": 2, "outcome": "ok", "duration_ms": 0.03}
+{"ts": 1796783518.724074, "session": "stdio", "principal": "ann.analyst", "role": "analyst", "method": "resources/list", "id": 3, "outcome": "ok", "duration_ms": 0.02}
+{"ts": 1796783522.605371, "session": "stdio", "principal": "ann.analyst", "role": "analyst", "method": "tools/call", "id": 4, "tool": "erp_query", "arguments": {"sql": "DROP TABLE CUST_MST"}, "outcome": "tool_error", "error": "Blocked: 'DROP' is not allowed. This connection is read-only: only SELECT queries are permitted.", "duration_ms": 9.97}
+{"ts": 1796783524.244882, "session": "stdio", "principal": "ann.analyst", "role": "analyst", "method": "tools/call", "id": 5, "tool": "erp_query", "arguments": {"sql": "SELECT COUNT(*) AS row_count FROM CUST_MST"}, "outcome": "ok", "duration_ms": 5.51}

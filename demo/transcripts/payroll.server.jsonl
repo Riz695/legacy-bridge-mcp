@@ -1,0 +1,6 @@
+{"ts": 1796783511.571402, "session": "stdio", "principal": "fred.finance", "role": "finance", "method": "server/discover", "id": "server-discover-probe-1", "outcome": "rpc_error", "error": "Method not found: server/discover", "duration_ms": 0.01}
+{"ts": 1796783511.5752552, "session": "stdio", "principal": "fred.finance", "role": "finance", "method": "initialize", "id": 0, "outcome": "ok", "duration_ms": 0.03}
+{"ts": 1796783511.5790696, "session": "stdio", "principal": "fred.finance", "role": "finance", "method": "tools/list", "id": 1, "outcome": "ok", "duration_ms": 0.07}
+{"ts": 1796783511.5793047, "session": "stdio", "principal": "fred.finance", "role": "finance", "method": "prompts/list", "id": 2, "outcome": "ok", "duration_ms": 0.01}
+{"ts": 1796783511.5793738, "session": "stdio", "principal": "fred.finance", "role": "finance", "method": "resources/list", "id": 3, "outcome": "ok", "duration_ms": 0.01}
+{"ts": 1796783512.8789275, "session": "stdio", "principal": "fred.finance", "role": "finance", "method": "tools/call", "id": 4, "tool": "hr_payroll_summary", "arguments": {}, "outcome": "ok", "duration_ms": 2.76}
