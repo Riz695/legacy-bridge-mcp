@@ -9,7 +9,9 @@ TABLES = {"CUST_MST", "ORD_HDR", "ORD_DTL"}
 
 
 def ok(sql, **kw):
-    return guard_select(sql, allowed_tables=kw.pop("tables", TABLES), max_rows=kw.pop("max_rows", 100), **kw)
+    return guard_select(
+        sql, allowed_tables=kw.pop("tables", TABLES), max_rows=kw.pop("max_rows", 100), **kw
+    )
 
 
 def blocked(sql, **kw):

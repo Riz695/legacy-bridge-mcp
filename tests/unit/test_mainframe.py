@@ -31,7 +31,12 @@ def test_parses_fields_offsets_and_record_length(book):
 def test_decodes_a_record(book):
     rec = book.decode("0042ACME  123450012{  ")
     # NAME is trimmed, numeric with implied decimal becomes Decimal, FILLER dropped
-    assert rec == {"REC-ID": 42, "NAME": "ACME", "AMOUNT": Decimal("123.45"), "DELTA": Decimal("1.20")}
+    assert rec == {
+        "REC-ID": 42,
+        "NAME": "ACME",
+        "AMOUNT": Decimal("123.45"),
+        "DELTA": Decimal("1.20"),
+    }
 
 
 @pytest.mark.parametrize(

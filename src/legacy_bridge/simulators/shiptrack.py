@@ -53,8 +53,13 @@ def rate_quotes(origin_zip: str, dest_zip: str, weight_lbs: float) -> list[dict[
         {"service": "EXPRESS", "total": round(base * 2.6 + 9.0, 2), "days": 1 if zone < 5 else 2},
     ]
     if weight_lbs >= 100:
-        quotes.append({"service": "FREIGHT", "total": round(95 + 0.11 * weight_lbs * zone, 2),
-                       "days": 3 + zone // 3})
+        quotes.append(
+            {
+                "service": "FREIGHT",
+                "total": round(95 + 0.11 * weight_lbs * zone, 2),
+                "days": 3 + zone // 3,
+            }
+        )
     return quotes
 
 
@@ -86,14 +91,21 @@ def create_app(store_path: Path, *, username: str, password: str) -> Starlette:
             if shipment is None:
                 return _fault("Client", f"Shipment {args.get('TrackingNumber')} not found")
             events = "".join(
-                "<Event>" + _el("EventDate", e["date"]) + _el("EventCode", e["code"])
-                + _el("Description", e["desc"]) + _el("Location", e["loc"]) + "</Event>"
+                "<Event>"
+                + _el("EventDate", e["date"])
+                + _el("EventCode", e["code"])
+                + _el("Description", e["desc"])
+                + _el("Location", e["loc"])
+                + "</Event>"
                 for e in shipment["events"]
             )
             result = (
-                _el("TrackingNumber", shipment["tracking"]) + _el("Carrier", shipment["carrier"])
-                + _el("StatusCode", shipment["status"]) + _el("ShipDate", shipment["ship_date"])
-                + _el("EstDelivery", shipment["eta"]) + _el("Destination", shipment["destination"])
+                _el("TrackingNumber", shipment["tracking"])
+                + _el("Carrier", shipment["carrier"])
+                + _el("StatusCode", shipment["status"])
+                + _el("ShipDate", shipment["ship_date"])
+                + _el("EstDelivery", shipment["eta"])
+                + _el("Destination", shipment["destination"])
                 + f"<Events>{events}</Events>"
             )
             xml = f'<GetShipmentStatusResponse xmlns="{NAMESPACE}"><GetShipmentStatusResult>{result}</GetShipmentStatusResult></GetShipmentStatusResponse>'
@@ -106,8 +118,12 @@ def create_app(store_path: Path, *, username: str, password: str) -> Starlette:
             except (KeyError, ValueError):
                 return _fault("Client", "GetRateQuote needs numeric OriginZip, DestZip, WeightLbs")
             items = "".join(
-                "<Quote>" + _el("ServiceLevel", q["service"]) + _el("TotalCharge", f"{q['total']:.2f}")
-                + _el("TransitDays", q["days"]) + "</Quote>" for q in quotes
+                "<Quote>"
+                + _el("ServiceLevel", q["service"])
+                + _el("TotalCharge", f"{q['total']:.2f}")
+                + _el("TransitDays", q["days"])
+                + "</Quote>"
+                for q in quotes
             )
             xml = f'<GetRateQuoteResponse xmlns="{NAMESPACE}"><GetRateQuoteResult>{items}</GetRateQuoteResult></GetRateQuoteResponse>'
             return Response(_envelope(xml), media_type="text/xml; charset=utf-8")
@@ -117,10 +133,12 @@ def create_app(store_path: Path, *, username: str, password: str) -> Starlette:
     async def health(request: Request) -> Response:
         return Response("OK", media_type="text/plain")
 
-    return Starlette(routes=[
-        Route("/ShipTrack/Service.asmx", service, methods=["GET", "POST"]),
-        Route("/health", health),
-    ])
+    return Starlette(
+        routes=[
+            Route("/ShipTrack/Service.asmx", service, methods=["GET", "POST"]),
+            Route("/health", health),
+        ]
+    )
 
 
 WSDL = f"""<?xml version="1.0" encoding="utf-8"?>

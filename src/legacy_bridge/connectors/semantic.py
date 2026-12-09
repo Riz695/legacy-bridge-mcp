@@ -18,11 +18,17 @@ CATALOG: dict[str, dict[str, Any]] = {
         "columns": {
             "CUST_NO": {"meaning": "Customer number (primary key)."},
             "CUST_NM": {"meaning": "Customer name (legal/trading name, upper case)."},
-            "CUST_TYP": {"meaning": "Customer type.", "codes": {"R": "Retail", "W": "Wholesale (10% price discount)", "G": "Government"}},
+            "CUST_TYP": {
+                "meaning": "Customer type.",
+                "codes": {"R": "Retail", "W": "Wholesale (10% price discount)", "G": "Government"},
+            },
             "CITY_NM": {"meaning": "City."},
             "ST_CD": {"meaning": "US state code."},
             "CR_LMT": {"meaning": "Credit limit in USD."},
-            "STAT_CD": {"meaning": "Account status.", "codes": {"A": "Active", "I": "Inactive", "H": "Credit hold"}},
+            "STAT_CD": {
+                "meaning": "Account status.",
+                "codes": {"A": "Active", "I": "Inactive", "H": "Credit hold"},
+            },
             "CRT_DT": {"meaning": f"Date the account was created. {DATE_NOTE}"},
         },
     },
@@ -32,11 +38,19 @@ CATALOG: dict[str, dict[str, Any]] = {
         "columns": {
             "ITEM_NO": {"meaning": "Item number / SKU (primary key)."},
             "ITEM_DESC": {"meaning": "Item description."},
-            "UOM_CD": {"meaning": "Unit of measure.", "codes": {"EA": "Each", "BX": "Box", "CS": "Case", "FT": "Foot"}},
+            "UOM_CD": {
+                "meaning": "Unit of measure.",
+                "codes": {"EA": "Each", "BX": "Box", "CS": "Case", "FT": "Foot"},
+            },
             "UNIT_PRC": {"meaning": "List price per unit of measure, USD."},
             "QTY_OH": {"meaning": "Quantity on hand."},
-            "RORD_PT": {"meaning": "Reorder point: reorder when quantity on hand falls below this."},
-            "WHSE_CD": {"meaning": "Warehouse.", "codes": {"COL": "Columbus OH", "PIT": "Pittsburgh PA", "DET": "Detroit MI"}},
+            "RORD_PT": {
+                "meaning": "Reorder point: reorder when quantity on hand falls below this."
+            },
+            "WHSE_CD": {
+                "meaning": "Warehouse.",
+                "codes": {"COL": "Columbus OH", "PIT": "Pittsburgh PA", "DET": "Detroit MI"},
+            },
         },
     },
     "ORD_HDR": {
@@ -46,8 +60,13 @@ CATALOG: dict[str, dict[str, Any]] = {
             "ORD_NO": {"meaning": "Order number (primary key)."},
             "CUST_NO": {"meaning": "Customer number (joins CUST_MST.CUST_NO)."},
             "ORD_DT": {"meaning": f"Order date. {DATE_NOTE}"},
-            "ORD_STAT": {"meaning": "Order status.", "codes": {"O": "Open", "S": "Shipped", "I": "Invoiced", "X": "Cancelled"}},
-            "SHIP_TRK": {"meaning": "Carrier tracking number in the ShipTrack system (use shipping_track)."},
+            "ORD_STAT": {
+                "meaning": "Order status.",
+                "codes": {"O": "Open", "S": "Shipped", "I": "Invoiced", "X": "Cancelled"},
+            },
+            "SHIP_TRK": {
+                "meaning": "Carrier tracking number in the ShipTrack system (use shipping_track)."
+            },
         },
     },
     "ORD_DTL": {
@@ -72,7 +91,10 @@ CATALOG: dict[str, dict[str, Any]] = {
             "DUE_DT": {"meaning": f"Payment due date. {DATE_NOTE}"},
             "INV_AMT": {"meaning": "Invoice total, USD."},
             "PD_AMT": {"meaning": "Amount paid so far, USD."},
-            "INV_STAT": {"meaning": "Invoice status.", "codes": {"O": "Open (balance outstanding)", "P": "Paid in full"}},
+            "INV_STAT": {
+                "meaning": "Invoice status.",
+                "codes": {"O": "Open (balance outstanding)", "P": "Paid in full"},
+            },
         },
     },
 }

@@ -38,8 +38,7 @@ def test_database_itself_refuses_writes_even_if_guard_were_bypassed(conn):
 
 def test_runaway_query_times_out(conn):
     runaway = (
-        "WITH RECURSIVE r(n) AS (SELECT 1 UNION ALL SELECT n + 1 FROM r) "
-        "SELECT COUNT(*) FROM r"
+        "WITH RECURSIVE r(n) AS (SELECT 1 UNION ALL SELECT n + 1 FROM r) SELECT COUNT(*) FROM r"
     )
     with pytest.raises(ToolError, match="timed out"):
         conn.run(runaway)

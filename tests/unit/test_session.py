@@ -92,7 +92,9 @@ def req(id_, method, params=None):
 async def test_initialize_returns_server_info_and_capabilities():
     session = build_server().new_session(Principal("t", "admin"))
     resp = await session.handle(
-        req(1, "initialize", {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {}})
+        req(
+            1, "initialize", {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {}}
+        )
     )
     result = resp["result"]
     assert result["protocolVersion"] == "2025-06-18"
@@ -104,7 +106,9 @@ async def test_initialize_returns_server_info_and_capabilities():
 async def test_unknown_protocol_version_gets_servers_latest():
     session = build_server().new_session(Principal("t", "admin"))
     resp = await session.handle(
-        req(1, "initialize", {"protocolVersion": "1999-01-01", "capabilities": {}, "clientInfo": {}})
+        req(
+            1, "initialize", {"protocolVersion": "1999-01-01", "capabilities": {}, "clientInfo": {}}
+        )
     )
     assert resp["result"]["protocolVersion"] == LATEST_PROTOCOL_VERSION
 
@@ -129,7 +133,9 @@ async def test_ping_allowed_before_initialize():
 async def test_initialize_twice_is_rejected():
     session = await ready_session()
     resp = await session.handle(
-        req(2, "initialize", {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {}})
+        req(
+            2, "initialize", {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {}}
+        )
     )
     assert resp["error"]["code"] == INVALID_REQUEST
 
@@ -179,9 +185,9 @@ async def test_tools_list_exposes_name_description_and_schema():
 
 async def test_tools_call_success_returns_text_and_structured_content():
     session = await ready_session()
-    result = (await session.handle(req(1, "tools/call", {"name": "add", "arguments": {"a": 2, "b": 3}})))[
-        "result"
-    ]
+    result = (
+        await session.handle(req(1, "tools/call", {"name": "add", "arguments": {"a": 2, "b": 3}}))
+    )["result"]
     assert result["isError"] is False
     assert result["structuredContent"] == {"sum": 5}
     assert '"sum": 5' in result["content"][0]["text"]
@@ -213,7 +219,9 @@ async def test_tools_call_schema_violation_is_tool_error_the_model_can_fix():
 
 async def test_tool_error_is_reported_with_its_message():
     session = await ready_session()
-    result = (await session.handle(req(1, "tools/call", {"name": "fail", "arguments": {}})))["result"]
+    result = (await session.handle(req(1, "tools/call", {"name": "fail", "arguments": {}})))[
+        "result"
+    ]
     assert result["isError"] is True
     assert result["content"][0]["text"] == "legacy system is offline"
 
@@ -258,7 +266,12 @@ async def test_resources_list_and_read():
     session = await ready_session()
     resources = (await session.handle(req(1, "resources/list")))["result"]["resources"]
     assert resources == [
-        {"uri": "legacy://doc", "name": "doc", "description": "A document", "mimeType": "text/plain"}
+        {
+            "uri": "legacy://doc",
+            "name": "doc",
+            "description": "A document",
+            "mimeType": "text/plain",
+        }
     ]
     contents = (await session.handle(req(2, "resources/read", {"uri": "legacy://doc"})))["result"][
         "contents"
@@ -277,9 +290,9 @@ async def test_prompts_list_and_get():
     prompts = (await session.handle(req(1, "prompts/list")))["result"]["prompts"]
     assert prompts[0]["name"] == "greet"
     assert prompts[0]["arguments"] == [{"name": "name", "description": "Who", "required": True}]
-    result = (await session.handle(req(2, "prompts/get", {"name": "greet", "arguments": {"name": "Bo"}})))[
-        "result"
-    ]
+    result = (
+        await session.handle(req(2, "prompts/get", {"name": "greet", "arguments": {"name": "Bo"}}))
+    )["result"]
     assert result["messages"] == [
         {"role": "user", "content": {"type": "text", "text": "Say hi to Bo"}}
     ]

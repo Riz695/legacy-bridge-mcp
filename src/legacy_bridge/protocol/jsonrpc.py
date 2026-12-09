@@ -100,7 +100,9 @@ def parse_message(raw: str | bytes | Any) -> Message:
     recoverable_id = raw_id if _valid_id(raw_id) else None
 
     if data.get("jsonrpc") != JSONRPC_VERSION:
-        raise JsonRpcError(INVALID_REQUEST, 'Field "jsonrpc" must be "2.0"', request_id=recoverable_id)
+        raise JsonRpcError(
+            INVALID_REQUEST, 'Field "jsonrpc" must be "2.0"', request_id=recoverable_id
+        )
 
     has_id = "id" in data
     if has_id and not _valid_id(raw_id):
@@ -110,7 +112,9 @@ def parse_message(raw: str | bytes | Any) -> Message:
         method = data["method"]
         if not isinstance(method, str) or not method:
             raise JsonRpcError(
-                INVALID_REQUEST, 'Field "method" must be a non-empty string', request_id=recoverable_id
+                INVALID_REQUEST,
+                'Field "method" must be a non-empty string',
+                request_id=recoverable_id,
             )
         params = data.get("params", {})
         if params is None:
@@ -126,7 +130,9 @@ def parse_message(raw: str | bytes | Any) -> Message:
     if has_id and ("result" in data or "error" in data):
         return Response(id=raw_id, result=data.get("result"), error=data.get("error"))
 
-    raise JsonRpcError(INVALID_REQUEST, "Message is neither a request nor a response", request_id=recoverable_id)
+    raise JsonRpcError(
+        INVALID_REQUEST, "Message is neither a request nor a response", request_id=recoverable_id
+    )
 
 
 def success_response(request_id: RequestId, result: Any) -> dict[str, Any]:

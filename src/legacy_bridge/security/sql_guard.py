@@ -126,9 +126,7 @@ def guard_select(
             )
 
     if not _is_read_query(tree):
-        raise SqlGuardViolation(
-            "Only SELECT queries are permitted on this read-only connection."
-        )
+        raise SqlGuardViolation("Only SELECT queries are permitted on this read-only connection.")
 
     for func in tree.find_all(exp.Func):
         name = _function_name(func)
@@ -155,8 +153,10 @@ def guard_select(
         if isinstance(expr, exp.Literal) and expr.is_int:
             limit_value = int(expr.this)
     if limit_value is None or limit_value > max_rows:
-        tree = tree.limit(max_rows, copy=False) if isinstance(tree, exp.Select) else (
-            exp.select("*").from_(tree.subquery("q")).limit(max_rows)
+        tree = (
+            tree.limit(max_rows, copy=False)
+            if isinstance(tree, exp.Select)
+            else (exp.select("*").from_(tree.subquery("q")).limit(max_rows))
         )
 
     return tree.sql(dialect=dialect)

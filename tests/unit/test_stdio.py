@@ -73,6 +73,8 @@ async def test_requests_run_concurrently_so_slow_tool_does_not_block_fast_one():
     call = lambda i, name: json.dumps(  # noqa: E731
         {"jsonrpc": "2.0", "id": i, "method": "tools/call", "params": {"name": name}}
     )
-    await run_stdio_session(make_session(), feed(INIT, call(2, "slow"), call(3, "fast")), out.write_line)
+    await run_stdio_session(
+        make_session(), feed(INIT, call(2, "slow"), call(3, "fast")), out.write_line
+    )
     ids = [json.loads(line)["id"] for line in out.lines]
     assert ids == [1, 3, 2]

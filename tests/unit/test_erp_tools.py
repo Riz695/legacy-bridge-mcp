@@ -29,8 +29,12 @@ def make_session(erp_url):
         server = McpServer("t", "1", reg, authorizer=policy.can_use_tool)
         session = server.new_session(Principal("tester", role))
         await session.handle(
-            {"jsonrpc": "2.0", "id": 0, "method": "initialize",
-             "params": {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {}}}
+            {
+                "jsonrpc": "2.0",
+                "id": 0,
+                "method": "initialize",
+                "params": {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {}},
+            }
         )
         return session
 
@@ -41,7 +45,12 @@ def make_session(erp_url):
 
 async def call(session, name, args=None):
     resp = await session.handle(
-        {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": name, "arguments": args or {}}}
+        {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "tools/call",
+            "params": {"name": name, "arguments": args or {}},
+        }
     )
     return resp["result"]
 
@@ -53,7 +62,9 @@ def raw(url, sql, **params):
 
 async def test_list_tables_respects_role(make_session):
     analyst = await make_session("analyst")
-    names = {t["table"] for t in (await call(analyst, "erp_list_tables"))["structuredContent"]["tables"]}
+    names = {
+        t["table"] for t in (await call(analyst, "erp_list_tables"))["structuredContent"]["tables"]
+    }
     assert names == {"CUST_MST", "ITEM_MST", "ORD_HDR", "ORD_DTL"}
     finance = await make_session("finance")
     tables = (await call(finance, "erp_list_tables"))["structuredContent"]["tables"]
@@ -80,7 +91,9 @@ async def test_describe_forbidden_table_is_refused(make_session):
 
 async def test_erp_query_runs_guarded_sql(make_session, erp_url):
     s = await make_session()
-    out = (await call(s, "erp_query", {"sql": "SELECT COUNT(*) AS n FROM ORD_HDR"}))["structuredContent"]
+    out = (await call(s, "erp_query", {"sql": "SELECT COUNT(*) AS n FROM ORD_HDR"}))[
+        "structuredContent"
+    ]
     assert out["rows"][0][0] == raw(erp_url, "SELECT COUNT(*) FROM ORD_HDR")[0][0]
     assert "LIMIT" in out["sql_executed"].upper()
 
@@ -108,11 +121,15 @@ async def test_erp_query_blocks_tables_outside_role(make_session):
 
 async def test_customer_summary_matches_raw_data(make_session, erp_url):
     s = await make_session("finance")
-    cust_no, name = raw(erp_url, "SELECT CUST_NO, CUST_NM FROM CUST_MST ORDER BY CUST_NO LIMIT 1")[0]
+    cust_no, name = raw(erp_url, "SELECT CUST_NO, CUST_NM FROM CUST_MST ORDER BY CUST_NO LIMIT 1")[
+        0
+    ]
     out = (await call(s, "erp_customer_summary", {"customer": str(cust_no)}))["structuredContent"]
     assert out["customer_no"] == cust_no and out["name"] == name
 
-    count = raw(erp_url, "SELECT COUNT(*) FROM ORD_HDR WHERE CUST_NO = :c AND ORD_STAT <> 'X'", c=cust_no)[0][0]
+    count = raw(
+        erp_url, "SELECT COUNT(*) FROM ORD_HDR WHERE CUST_NO = :c AND ORD_STAT <> 'X'", c=cust_no
+    )[0][0]
     revenue = raw(
         erp_url,
         "SELECT COALESCE(SUM(d.ORD_QTY * d.UNIT_PRC), 0) FROM ORD_DTL d JOIN ORD_HDR h ON h.ORD_NO = d.ORD_NO "
@@ -122,7 +139,8 @@ async def test_customer_summary_matches_raw_data(make_session, erp_url):
     assert out["orders"]["count"] == count
     assert out["orders"]["lifetime_revenue"] == pytest.approx(float(revenue), abs=0.01)
     balance = raw(
-        erp_url, "SELECT COALESCE(SUM(INV_AMT - PD_AMT), 0) FROM AR_INV WHERE CUST_NO = :c AND INV_STAT = 'O'",
+        erp_url,
+        "SELECT COALESCE(SUM(INV_AMT - PD_AMT), 0) FROM AR_INV WHERE CUST_NO = :c AND INV_STAT = 'O'",
         c=cust_no,
     )[0][0]
     assert out["accounts_receivable"]["balance_due"] == pytest.approx(float(balance), abs=0.01)
@@ -152,9 +170,9 @@ async def test_customer_summary_not_found(make_session):
 async def test_open_invoices_aging_matches_raw_data(make_session, erp_url):
     s = await make_session("finance")
     as_of = date(2026, 12, 1)
-    out = (await call(s, "erp_open_invoices", {"as_of": as_of.isoformat(), "min_days_overdue": 60}))[
-        "structuredContent"
-    ]
+    out = (
+        await call(s, "erp_open_invoices", {"as_of": as_of.isoformat(), "min_days_overdue": 60})
+    )["structuredContent"]
     rows = raw(erp_url, "SELECT INV_NO, DUE_DT, INV_AMT - PD_AMT FROM AR_INV WHERE INV_STAT = 'O'")
     expected = []
     for inv_no, due, bal in rows:

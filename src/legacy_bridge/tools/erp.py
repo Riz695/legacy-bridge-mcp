@@ -65,8 +65,12 @@ def register_erp_tools(
             meta = CATALOG[name]
             count = conn.run(f"SELECT COUNT(*) FROM {name}").rows[0][0]
             tables.append(
-                {"table": name, "business_name": meta["business_name"],
-                 "description": meta["description"], "row_count": count}
+                {
+                    "table": name,
+                    "business_name": meta["business_name"],
+                    "description": meta["description"],
+                    "row_count": count,
+                }
             )
         return {"system": "ORION ERP (AS/400 heritage, 1994)", "tables": tables}
 
@@ -82,13 +86,20 @@ def register_erp_tools(
             if "codes" in info:
                 entry["codes"] = info["codes"]
             columns.append(entry)
-        return {"table": name, "business_name": meta["business_name"],
-                "description": meta["description"], "columns": columns}
+        return {
+            "table": name,
+            "business_name": meta["business_name"],
+            "description": meta["description"],
+            "columns": columns,
+        }
 
     def query(args: dict[str, Any], ctx: CallContext) -> dict[str, Any]:
         # Ask for one extra row so truncation can be reported honestly.
         safe_sql = guard_select(
-            args["sql"], allowed_tables=allowed_tables(ctx), max_rows=max_rows + 1, dialect=conn.dialect
+            args["sql"],
+            allowed_tables=allowed_tables(ctx),
+            max_rows=max_rows + 1,
+            dialect=conn.dialect,
         )
         result = conn.run(safe_sql)
         truncated = len(result.rows) > max_rows
@@ -101,7 +112,9 @@ def register_erp_tools(
             "truncated": truncated,
         }
         if truncated:
-            out["note"] = f"Only the first {max_rows} rows are returned. Aggregate in SQL for totals."
+            out["note"] = (
+                f"Only the first {max_rows} rows are returned. Aggregate in SQL for totals."
+            )
         return out
 
     # ------------------------------------------------------------ curated
@@ -110,7 +123,9 @@ def register_erp_tools(
         term = args["customer"].strip()
         cols = "CUST_NO, CUST_NM, CUST_TYP, CITY_NM, ST_CD, CR_LMT, STAT_CD, CRT_DT"
         if term.isdigit():
-            rows = conn.run(f"SELECT {cols} FROM CUST_MST WHERE CUST_NO = :n", {"n": int(term)}).rows
+            rows = conn.run(
+                f"SELECT {cols} FROM CUST_MST WHERE CUST_NO = :n", {"n": int(term)}
+            ).rows
         else:
             rows = conn.run(
                 f"SELECT {cols} FROM CUST_MST WHERE UPPER(CUST_NM) LIKE :p ORDER BY CUST_NM",
@@ -188,17 +203,31 @@ def register_erp_tools(
             balance = float(amt) - float(paid)
             days = max(0, (as_of - from_ymd(due_dt)).days)
             bucket = (
-                "current" if days == 0 else "1-30" if days <= 30 else "31-60" if days <= 60
-                else "61-90" if days <= 90 else "90+"
+                "current"
+                if days == 0
+                else "1-30"
+                if days <= 30
+                else "31-60"
+                if days <= 60
+                else "61-90"
+                if days <= 90
+                else "90+"
             )
             if days < min_days:
                 continue
             buckets[bucket] += balance
             invoices.append(
-                {"invoice_no": inv_no, "customer_no": cust_no, "customer_name": name,
-                 "invoice_date": from_ymd(inv_dt).isoformat(), "due_date": from_ymd(due_dt).isoformat(),
-                 "amount": _money(amt), "paid": _money(paid), "balance_due": _money(balance),
-                 "days_overdue": days}
+                {
+                    "invoice_no": inv_no,
+                    "customer_no": cust_no,
+                    "customer_name": name,
+                    "invoice_date": from_ymd(inv_dt).isoformat(),
+                    "due_date": from_ymd(due_dt).isoformat(),
+                    "amount": _money(amt),
+                    "paid": _money(paid),
+                    "balance_due": _money(balance),
+                    "days_overdue": days,
+                }
             )
         invoices.sort(key=lambda i: (-i["days_overdue"], -i["balance_due"]))
         return {
@@ -212,71 +241,144 @@ def register_erp_tools(
         }
 
     def low_stock(args: dict[str, Any], ctx: CallContext) -> dict[str, Any]:
-        sql = ("SELECT ITEM_NO, ITEM_DESC, QTY_OH, RORD_PT, WHSE_CD, UNIT_PRC FROM ITEM_MST "
-               "WHERE QTY_OH < RORD_PT")
+        sql = (
+            "SELECT ITEM_NO, ITEM_DESC, QTY_OH, RORD_PT, WHSE_CD, UNIT_PRC FROM ITEM_MST "
+            "WHERE QTY_OH < RORD_PT"
+        )
         params = {}
         if args.get("warehouse"):
             sql += " AND WHSE_CD = :w"
             params["w"] = args["warehouse"].upper()
         rows = conn.run(sql + " ORDER BY (RORD_PT - QTY_OH) DESC", params).rows
         items = [
-            {"item_no": r[0], "description": r[1], "on_hand": r[2], "reorder_point": r[3],
-             "shortfall": r[3] - r[2], "warehouse": r[4], "unit_price": _money(r[5])}
+            {
+                "item_no": r[0],
+                "description": r[1],
+                "on_hand": r[2],
+                "reorder_point": r[3],
+                "shortfall": r[3] - r[2],
+                "warehouse": r[4],
+                "unit_price": _money(r[5]),
+            }
             for r in rows
         ]
         return {"item_count": len(items), "items": items, "source": "ORION ERP: ITEM_MST"}
 
     # ------------------------------------------------------------ registration
 
-    registry.add_tool(Tool(
-        "erp_list_tables",
-        "List the ORION ERP tables your role can read, with business names and row counts. "
-        "Start here before writing SQL.",
-        {"type": "object", "properties": {}, "additionalProperties": False},
-        list_tables, title="List ERP tables", annotations=READ_ONLY,
-    ))
-    registry.add_tool(Tool(
-        "erp_describe_table",
-        "Explain a legacy ERP table: what each cryptic column means, its type and its code values. "
-        "Dates are integers in YYYYMMDD form.",
-        {"type": "object", "properties": {"table": {"type": "string", "description": "Table name, e.g. CUST_MST"}},
-         "required": ["table"], "additionalProperties": False},
-        describe_table, title="Describe ERP table", annotations=READ_ONLY,
-    ))
-    registry.add_tool(Tool(
-        "erp_query",
-        "Run ONE read-only SELECT against the ORION ERP and get rows back. Guarded: writes, DDL, "
-        "multiple statements and tables outside your role are rejected; results are row-limited. "
-        "Prefer the curated erp_* tools when one fits.",
-        {"type": "object", "properties": {"sql": {"type": "string", "description": "A single SELECT statement"}},
-         "required": ["sql"], "additionalProperties": False},
-        query, title="Query ERP (read-only SQL)", annotations=READ_ONLY,
-    ))
-    registry.add_tool(Tool(
-        "erp_customer_summary",
-        "One-call customer 360: account details, order history and (for finance) receivables. "
-        "Accepts a customer number or part of the name.",
-        {"type": "object", "properties": {"customer": {"type": "string", "minLength": 1,
-         "description": "Customer number (e.g. 100100) or name fragment"}},
-         "required": ["customer"], "additionalProperties": False},
-        customer_summary, title="Customer summary", annotations=READ_ONLY,
-    ))
-    registry.add_tool(Tool(
-        "erp_open_invoices",
-        "Open accounts-receivable invoices with aging buckets (current, 1-30, 31-60, 61-90, 90+ days "
-        "past due), most overdue first. Finance role only.",
-        {"type": "object", "properties": {
-            "min_days_overdue": {"type": "integer", "minimum": 0, "default": 0,
-                                 "description": "Only invoices at least this many days past due"},
-            "as_of": {"type": "string", "description": "ISO date to age against; default today"},
-            "customer_no": {"type": "integer", "description": "Limit to one customer"},
-        }, "additionalProperties": False},
-        open_invoices, title="Open invoices / AR aging", annotations=READ_ONLY,
-    ))
-    registry.add_tool(Tool(
-        "erp_low_stock",
-        "Items whose quantity on hand is below their reorder point, biggest shortfall first.",
-        {"type": "object", "properties": {"warehouse": {"type": "string",
-         "description": "Optional warehouse code: COL, PIT or DET"}}, "additionalProperties": False},
-        low_stock, title="Low stock report", annotations=READ_ONLY,
-    ))
+    registry.add_tool(
+        Tool(
+            "erp_list_tables",
+            "List the ORION ERP tables your role can read, with business names and row counts. "
+            "Start here before writing SQL.",
+            {"type": "object", "properties": {}, "additionalProperties": False},
+            list_tables,
+            title="List ERP tables",
+            annotations=READ_ONLY,
+        )
+    )
+    registry.add_tool(
+        Tool(
+            "erp_describe_table",
+            "Explain a legacy ERP table: what each cryptic column means, its type and its code values. "
+            "Dates are integers in YYYYMMDD form.",
+            {
+                "type": "object",
+                "properties": {
+                    "table": {"type": "string", "description": "Table name, e.g. CUST_MST"}
+                },
+                "required": ["table"],
+                "additionalProperties": False,
+            },
+            describe_table,
+            title="Describe ERP table",
+            annotations=READ_ONLY,
+        )
+    )
+    registry.add_tool(
+        Tool(
+            "erp_query",
+            "Run ONE read-only SELECT against the ORION ERP and get rows back. Guarded: writes, DDL, "
+            "multiple statements and tables outside your role are rejected; results are row-limited. "
+            "Prefer the curated erp_* tools when one fits.",
+            {
+                "type": "object",
+                "properties": {
+                    "sql": {"type": "string", "description": "A single SELECT statement"}
+                },
+                "required": ["sql"],
+                "additionalProperties": False,
+            },
+            query,
+            title="Query ERP (read-only SQL)",
+            annotations=READ_ONLY,
+        )
+    )
+    registry.add_tool(
+        Tool(
+            "erp_customer_summary",
+            "One-call customer 360: account details, order history and (for finance) receivables. "
+            "Accepts a customer number or part of the name.",
+            {
+                "type": "object",
+                "properties": {
+                    "customer": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "Customer number (e.g. 100100) or name fragment",
+                    }
+                },
+                "required": ["customer"],
+                "additionalProperties": False,
+            },
+            customer_summary,
+            title="Customer summary",
+            annotations=READ_ONLY,
+        )
+    )
+    registry.add_tool(
+        Tool(
+            "erp_open_invoices",
+            "Open accounts-receivable invoices with aging buckets (current, 1-30, 31-60, 61-90, 90+ days "
+            "past due), most overdue first. Finance role only.",
+            {
+                "type": "object",
+                "properties": {
+                    "min_days_overdue": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "default": 0,
+                        "description": "Only invoices at least this many days past due",
+                    },
+                    "as_of": {
+                        "type": "string",
+                        "description": "ISO date to age against; default today",
+                    },
+                    "customer_no": {"type": "integer", "description": "Limit to one customer"},
+                },
+                "additionalProperties": False,
+            },
+            open_invoices,
+            title="Open invoices / AR aging",
+            annotations=READ_ONLY,
+        )
+    )
+    registry.add_tool(
+        Tool(
+            "erp_low_stock",
+            "Items whose quantity on hand is below their reorder point, biggest shortfall first.",
+            {
+                "type": "object",
+                "properties": {
+                    "warehouse": {
+                        "type": "string",
+                        "description": "Optional warehouse code: COL, PIT or DET",
+                    }
+                },
+                "additionalProperties": False,
+            },
+            low_stock,
+            title="Low stock report",
+            annotations=READ_ONLY,
+        )
+    )

@@ -54,7 +54,7 @@ def test_invalid_json_is_parse_error():
         {"jsonrpc": "2.0", "id": 1.5, "method": "ping"},  # ids are strings or integers
         {"jsonrpc": "2.0", "id": True, "method": "ping"},  # bool is not an int here
         {"jsonrpc": "2.0", "id": 1, "method": "ping", "params": [1, 2]},  # MCP params are objects
-        "\"just a string\"",  # valid JSON, but not an object
+        '"just a string"',  # valid JSON, but not an object
         42,
     ],
 )

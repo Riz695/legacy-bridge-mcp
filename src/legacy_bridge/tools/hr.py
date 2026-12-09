@@ -59,8 +59,11 @@ def register_hr_tools(registry: Registry, payroll: FlatFile, policy: Policy) -> 
                 hits.append(employee(rec, with_pay))
         if not hits:
             raise ToolError(f"No employee matches {args['query']!r}.")
-        out: dict[str, Any] = {"match_count": len(hits), "employees": hits[:25],
-                               "source": "Mainframe PAYROLL.DAT (copybook PAYROLL.CPY)"}
+        out: dict[str, Any] = {
+            "match_count": len(hits),
+            "employees": hits[:25],
+            "source": "Mainframe PAYROLL.DAT (copybook PAYROLL.CPY)",
+        }
         if not with_pay:
             out["note"] = f"Compensation fields hidden for role '{ctx.principal.role}'."
         return out
@@ -74,14 +77,16 @@ def register_hr_tools(registry: Registry, payroll: FlatFile, policy: Policy) -> 
         for code in sorted(groups):
             members = groups[code]
             total = sum(r["ANNUAL-SAL"] for r in members)
-            departments.append({
-                "department_code": code,
-                "department": DEPARTMENTS.get(code, code),
-                "headcount": len(members),
-                "total_annual_salary": _money(total),
-                "average_salary": _money(total / len(members)),
-                "ytd_gross_paid": _money(sum(r["YTD-GROSS"] for r in members)),
-            })
+            departments.append(
+                {
+                    "department_code": code,
+                    "department": DEPARTMENTS.get(code, code),
+                    "headcount": len(members),
+                    "total_annual_salary": _money(total),
+                    "average_salary": _money(total / len(members)),
+                    "ytd_gross_paid": _money(sum(r["YTD-GROSS"] for r in members)),
+                }
+            )
         return {
             "total_active_headcount": sum(d["headcount"] for d in departments),
             "total_annual_salary": round(sum(d["total_annual_salary"] for d in departments), 2),
@@ -89,27 +94,49 @@ def register_hr_tools(registry: Registry, payroll: FlatFile, policy: Policy) -> 
             "source": "Mainframe PAYROLL.DAT, active employees (EMP-STAT = 'A')",
         }
 
-    registry.add_tool(Tool(
-        "hr_employee_lookup",
-        "Find employees in the payroll mainframe by name, job title or employee id. Compensation "
-        "fields are included only for roles allowed to see pay.",
-        {"type": "object", "properties": {
-            "query": {"type": "string", "minLength": 1, "description": "Name, job title or employee id"},
-            "department": {"type": "string", "description": "Optional: SALE, WHSE, FINC, ITSV, PURC"},
-        }, "required": ["query"], "additionalProperties": False},
-        lookup, title="Employee lookup", annotations=READ_ONLY,
-    ))
-    registry.add_tool(Tool(
-        "hr_payroll_summary",
-        "Headcount and salary totals per department for active employees, from the payroll "
-        "mainframe. Finance role only.",
-        {"type": "object", "properties": {}, "additionalProperties": False},
-        payroll_summary, title="Payroll summary", annotations=READ_ONLY,
-    ))
-    registry.add_resource(Resource(
-        "legacy://mainframe/copybook/PAYROLL",
-        "PAYROLL.CPY",
-        "COBOL copybook describing the 100-byte payroll master record.",
-        "text/plain",
-        lambda ctx: payroll.copybook_path.read_text(),
-    ))
+    registry.add_tool(
+        Tool(
+            "hr_employee_lookup",
+            "Find employees in the payroll mainframe by name, job title or employee id. Compensation "
+            "fields are included only for roles allowed to see pay.",
+            {
+                "type": "object",
+                "properties": {
+                    "query": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "Name, job title or employee id",
+                    },
+                    "department": {
+                        "type": "string",
+                        "description": "Optional: SALE, WHSE, FINC, ITSV, PURC",
+                    },
+                },
+                "required": ["query"],
+                "additionalProperties": False,
+            },
+            lookup,
+            title="Employee lookup",
+            annotations=READ_ONLY,
+        )
+    )
+    registry.add_tool(
+        Tool(
+            "hr_payroll_summary",
+            "Headcount and salary totals per department for active employees, from the payroll "
+            "mainframe. Finance role only.",
+            {"type": "object", "properties": {}, "additionalProperties": False},
+            payroll_summary,
+            title="Payroll summary",
+            annotations=READ_ONLY,
+        )
+    )
+    registry.add_resource(
+        Resource(
+            "legacy://mainframe/copybook/PAYROLL",
+            "PAYROLL.CPY",
+            "COBOL copybook describing the 100-byte payroll master record.",
+            "text/plain",
+            lambda ctx: payroll.copybook_path.read_text(),
+        )
+    )

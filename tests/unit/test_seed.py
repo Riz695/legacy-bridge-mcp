@@ -32,7 +32,7 @@ def test_seed_has_realistic_volume_and_legacy_formats(tmp_path):
     assert n["AR_INV"] > 100
     with create_engine(url).connect() as c:
         dt = c.execute(text("SELECT MIN(ORD_DT), MAX(ORD_DT) FROM ORD_HDR")).one()
-        assert 20250101 <= dt[0] and dt[1] <= 20261130  # integer YYYYMMDD dates
+        assert dt[0] >= 20250101 and dt[1] <= 20261130  # integer YYYYMMDD dates
         overdue = c.execute(
             text("SELECT COUNT(*) FROM AR_INV WHERE INV_STAT = 'O' AND DUE_DT < 20261101")
         ).scalar()

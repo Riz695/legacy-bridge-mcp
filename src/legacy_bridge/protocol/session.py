@@ -277,7 +277,9 @@ class ServerSession:
             return _tool_error(str(exc))
         except Exception:
             logger.exception("tool %s crashed", name)
-            return _tool_error(f"Tool '{name}' failed unexpectedly. The error was logged on the server.")
+            return _tool_error(
+                f"Tool '{name}' failed unexpectedly. The error was logged on the server."
+            )
         return _tool_result(value)
 
     # ------------------------------------------------------------------ resources

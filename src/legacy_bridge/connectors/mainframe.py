@@ -163,4 +163,6 @@ class FlatFile:
             return [book.decode(line) for line in fh if line.strip()]
 
     def raw_lines(self) -> list[str]:
-        return [line.rstrip("\n") for line in self.data_path.read_text().splitlines() if line.strip()]
+        return [
+            line.rstrip("\n") for line in self.data_path.read_text().splitlines() if line.strip()
+        ]

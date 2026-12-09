@@ -31,7 +31,9 @@ def http(store_path):
 
 @pytest.fixture
 def soap(http):
-    return SoapClient("http://shiptrack.local/ShipTrack/Service.asmx", NAMESPACE, USER, PASSWORD, http=http)
+    return SoapClient(
+        "http://shiptrack.local/ShipTrack/Service.asmx", NAMESPACE, USER, PASSWORD, http=http
+    )
 
 
 def any_tracking(store_path):
@@ -57,7 +59,9 @@ def test_unknown_tracking_number_is_soap_fault(soap):
 
 
 def test_bad_credentials_are_rejected(http):
-    bad = SoapClient("http://shiptrack.local/ShipTrack/Service.asmx", NAMESPACE, USER, "wrong", http=http)
+    bad = SoapClient(
+        "http://shiptrack.local/ShipTrack/Service.asmx", NAMESPACE, USER, "wrong", http=http
+    )
     with pytest.raises(SoapFault, match="(?i)auth"):
         bad.call("GetShipmentStatus", {"TrackingNumber": "x"})
 
@@ -97,8 +101,14 @@ def make_session(soap, sqlite_url):
         register_shipping_tools(reg, soap, conn)
         server = McpServer("t", "1", reg, authorizer=policy.can_use_tool)
         s = server.new_session(Principal("p", role))
-        await s.handle({"jsonrpc": "2.0", "id": 0, "method": "initialize",
-                        "params": {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {}}})
+        await s.handle(
+            {
+                "jsonrpc": "2.0",
+                "id": 0,
+                "method": "initialize",
+                "params": {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {}},
+            }
+        )
         return s
 
     yield _make
@@ -106,15 +116,23 @@ def make_session(soap, sqlite_url):
 
 
 async def call(session, name, args):
-    resp = await session.handle({"jsonrpc": "2.0", "id": 1, "method": "tools/call",
-                                 "params": {"name": name, "arguments": args}})
+    resp = await session.handle(
+        {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "tools/call",
+            "params": {"name": name, "arguments": args},
+        }
+    )
     return resp["result"]
 
 
 async def test_track_by_order_number_joins_erp_and_soap(make_session, sqlite_url, store_path):
     with create_engine(sqlite_url).connect() as c:
         ord_no, trk = c.execute(
-            text("SELECT ORD_NO, SHIP_TRK FROM ORD_HDR WHERE SHIP_TRK IS NOT NULL ORDER BY ORD_NO DESC LIMIT 1")
+            text(
+                "SELECT ORD_NO, SHIP_TRK FROM ORD_HDR WHERE SHIP_TRK IS NOT NULL ORDER BY ORD_NO DESC LIMIT 1"
+            )
         ).one()
     s = await make_session()
     out = (await call(s, "shipping_track", {"order_no": ord_no}))["structuredContent"]
@@ -134,7 +152,9 @@ async def test_track_needs_some_identifier(make_session):
 
 async def test_track_order_without_shipment(make_session, sqlite_url):
     with create_engine(sqlite_url).connect() as c:
-        ord_no = c.execute(text("SELECT ORD_NO FROM ORD_HDR WHERE SHIP_TRK IS NULL LIMIT 1")).scalar()
+        ord_no = c.execute(
+            text("SELECT ORD_NO FROM ORD_HDR WHERE SHIP_TRK IS NULL LIMIT 1")
+        ).scalar()
     s = await make_session()
     res = await call(s, "shipping_track", {"order_no": ord_no})
     assert res["isError"] and "not shipped" in res["content"][0]["text"]

@@ -11,7 +11,9 @@ from legacy_bridge.tools.hr import register_hr_tools
 
 @pytest.fixture
 def payroll(legacy_dir):
-    return FlatFile(legacy_dir / "mainframe" / "PAYROLL.DAT", legacy_dir / "mainframe" / "PAYROLL.CPY")
+    return FlatFile(
+        legacy_dir / "mainframe" / "PAYROLL.DAT", legacy_dir / "mainframe" / "PAYROLL.CPY"
+    )
 
 
 @pytest.fixture
@@ -22,23 +24,37 @@ def make_session(payroll):
         register_hr_tools(reg, payroll, policy)
         server = McpServer("t", "1", reg, authorizer=policy.can_use_tool)
         s = server.new_session(Principal("p", role))
-        await s.handle({"jsonrpc": "2.0", "id": 0, "method": "initialize",
-                        "params": {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {}}})
+        await s.handle(
+            {
+                "jsonrpc": "2.0",
+                "id": 0,
+                "method": "initialize",
+                "params": {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {}},
+            }
+        )
         return s, server
 
     return _make
 
 
 async def call(session, name, args=None):
-    resp = await session.handle({"jsonrpc": "2.0", "id": 1, "method": "tools/call",
-                                 "params": {"name": name, "arguments": args or {}}})
+    resp = await session.handle(
+        {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "tools/call",
+            "params": {"name": name, "arguments": args or {}},
+        }
+    )
     return resp["result"]
 
 
 async def test_lookup_by_last_name_decodes_fields(make_session, payroll):
     first = payroll.records()[0]
     s, _ = await make_session("finance")
-    out = (await call(s, "hr_employee_lookup", {"query": first["EMP-LAST-NM"].lower()}))["structuredContent"]
+    out = (await call(s, "hr_employee_lookup", {"query": first["EMP-LAST-NM"].lower()}))[
+        "structuredContent"
+    ]
     match = next(e for e in out["employees"] if e["emp_id"] == first["EMP-ID"])
     assert match["name"] == f"{first['EMP-FIRST-NM']} {first['EMP-LAST-NM']}"
     assert match["annual_salary"] == float(first["ANNUAL-SAL"])
@@ -48,14 +64,18 @@ async def test_lookup_by_last_name_decodes_fields(make_session, payroll):
 async def test_lookup_by_employee_id(make_session, payroll):
     first = payroll.records()[0]
     s, _ = await make_session("finance")
-    out = (await call(s, "hr_employee_lookup", {"query": str(first["EMP-ID"])}))["structuredContent"]
+    out = (await call(s, "hr_employee_lookup", {"query": str(first["EMP-ID"])}))[
+        "structuredContent"
+    ]
     assert [e["emp_id"] for e in out["employees"]] == [first["EMP-ID"]]
 
 
 async def test_analyst_sees_directory_but_not_compensation(make_session, payroll):
     first = payroll.records()[0]
     s, _ = await make_session("analyst")
-    out = (await call(s, "hr_employee_lookup", {"query": str(first["EMP-ID"])}))["structuredContent"]
+    out = (await call(s, "hr_employee_lookup", {"query": str(first["EMP-ID"])}))[
+        "structuredContent"
+    ]
     emp = out["employees"][0]
     assert "annual_salary" not in emp and "ytd_gross" not in emp
     assert "hidden" in out["note"].lower()
@@ -84,6 +104,12 @@ async def test_payroll_summary_denied_for_analyst(make_session):
 
 async def test_copybook_resource_is_readable(make_session):
     s, _ = await make_session("analyst")
-    resp = await s.handle({"jsonrpc": "2.0", "id": 2, "method": "resources/read",
-                           "params": {"uri": "legacy://mainframe/copybook/PAYROLL"}})
+    resp = await s.handle(
+        {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "method": "resources/read",
+            "params": {"uri": "legacy://mainframe/copybook/PAYROLL"},
+        }
+    )
     assert "PIC 9(6)" in resp["result"]["contents"][0]["text"]

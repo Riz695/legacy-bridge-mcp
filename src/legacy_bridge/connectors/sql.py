@@ -95,7 +95,11 @@ class SqlConnector:
     def _explain(self, exc: DBAPIError) -> str:
         message = str(exc.orig) if exc.orig is not None else str(exc)
         lowered = message.lower()
-        if "interrupted" in lowered or "statement timeout" in lowered or "canceling statement" in lowered:
+        if (
+            "interrupted" in lowered
+            or "statement timeout" in lowered
+            or "canceling statement" in lowered
+        ):
             return f"Query timed out after {self.timeout_s:g}s and was cancelled."
         if "readonly" in lowered or "read-only" in lowered or "read only" in lowered:
             return "Rejected by the database: this connection is read-only."
