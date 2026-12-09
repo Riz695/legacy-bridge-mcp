@@ -1,0 +1,59 @@
+[project]
+name = "legacy-bridge"
+version = "0.1.0"
+description = "An MCP (Model Context Protocol) server built from scratch that safely connects AI agents to legacy enterprise systems: SQL ERPs, mainframe flat files and SOAP services."
+readme = "README.md"
+license = "MIT"
+authors = [{ name = "Riz695" }]
+requires-python = ">=3.12"
+keywords = ["mcp", "model-context-protocol", "llm", "ai-agents", "legacy-systems", "json-rpc"]
+dependencies = [
+    "jsonschema>=4.23",
+    "sqlglot>=26.0",
+    "sqlalchemy>=2.0",
+    "psycopg[binary]>=3.2",
+    "httpx>=0.28",
+    "starlette>=0.46",
+    "uvicorn>=0.34",
+    "pyyaml>=6.0",
+]
+
+[project.scripts]
+legacy-bridge = "legacy_bridge.__main__:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "pytest-asyncio>=0.25",
+    "pytest-cov>=6.0",
+    "ruff>=0.9",
+    "mcp>=1.9",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.3,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+markers = [
+    "postgres: needs a running Postgres (set LB_TEST_POSTGRES_URL)",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+ignore = ["RUF001", "RUF012"]
+
+[tool.coverage.run]
+source = ["legacy_bridge"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false
