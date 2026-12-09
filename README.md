@@ -14,9 +14,9 @@ ERP with cryptic tables, COBOL mainframe files, SOAP web services. `legacy-bridg
 those systems. It is **read-only, role-based and auditable**, and **every line of the MCP protocol
 layer is hand-written**: no MCP SDK inside the server.
 
-▶️ **Demo video (4 min):** *YouTube link coming soon* · 📸 [Screenshots](#screenshots) · 📊 [Benchmarks vs the official SDK](docs/WHY_FROM_SCRATCH.md)
+▶️ **[Watch the demo video on YouTube (4 min)](https://youtu.be/BJfyBJ30d6c)** · 📸 [Screenshots](#screenshots) · 📊 [Benchmarks vs the official SDK](docs/WHY_FROM_SCRATCH.md)
 
-![demo](docs/images/demo.gif)
+[![demo](docs/images/demo.gif)](https://youtu.be/BJfyBJ30d6c)
 
 *A real Claude Code session (left) answering through legacy-bridge, then the same question
 answered straight from the raw ERP table without MCP (right). Every number matches.*

@@ -1,5 +1,7 @@
 # Demo: how it was recorded and verified
 
+▶️ **Watch it:** https://youtu.be/BJfyBJ30d6c
+
 The demo video shows **real Claude Code sessions**, replayed from their transcripts, next to an
 **independent check** of every answer against the raw legacy data.
 
