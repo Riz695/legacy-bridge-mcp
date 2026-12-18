@@ -26,7 +26,12 @@ from legacy_bridge.protocol.session import CallContext
 from legacy_bridge.security.rbac import Policy
 from legacy_bridge.security.sql_guard import guard_select
 
-READ_ONLY = {"readOnlyHint": True, "destructiveHint": False, "openWorldHint": False}
+READ_ONLY = {
+    "readOnlyHint": True,
+    "destructiveHint": False,
+    "idempotentHint": True,
+    "openWorldHint": False,
+}
 
 
 def _money(value: Any) -> float:

@@ -20,7 +20,12 @@ DEPARTMENTS = {
     "PURC": "Purchasing",
 }
 STATUS = {"A": "Active", "L": "On leave", "T": "Terminated"}
-READ_ONLY = {"readOnlyHint": True, "destructiveHint": False, "openWorldHint": False}
+READ_ONLY = {
+    "readOnlyHint": True,
+    "destructiveHint": False,
+    "idempotentHint": True,
+    "openWorldHint": False,
+}
 
 
 def _money(value: Decimal) -> float:

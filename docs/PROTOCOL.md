@@ -41,7 +41,7 @@ by [`src/legacy_bridge/protocol/`](../src/legacy_bridge/protocol).
 ← {"jsonrpc":"2.0","id":1,"result":{"tools":[{"name":"erp_low_stock","title":"Low stock report",
      "description":"Items whose quantity on hand is below their reorder point, biggest shortfall first.",
      "inputSchema":{"type":"object","properties":{"warehouse":{"type":"string",...}},"additionalProperties":false},
-     "annotations":{"readOnlyHint":true,"destructiveHint":false,"openWorldHint":false}}, ...]}}
+     "annotations":{"readOnlyHint":true,"destructiveHint":false,"idempotentHint":true,"openWorldHint":false}}, ...]}}
 
 → {"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"erp_low_stock","arguments":{"warehouse":"COL"}}}
 ← {"jsonrpc":"2.0","id":4,"result":{"content":[{"type":"text","text":"{\n  \"item_count\": 3, ..."}],

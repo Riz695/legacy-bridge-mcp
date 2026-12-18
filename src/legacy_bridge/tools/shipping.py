@@ -14,7 +14,12 @@ from legacy_bridge.connectors.sql import SqlConnector
 from legacy_bridge.protocol.registry import Registry, Tool, ToolError
 from legacy_bridge.protocol.session import CallContext
 
-READ_ONLY = {"readOnlyHint": True, "destructiveHint": False, "openWorldHint": False}
+READ_ONLY = {
+    "readOnlyHint": True,
+    "destructiveHint": False,
+    "idempotentHint": True,
+    "openWorldHint": False,
+}
 
 
 def _as_list(value: Any) -> list[Any]:
