@@ -7,6 +7,7 @@
 ![python](https://img.shields.io/badge/python-3.12-blue)
 ![MCP](https://img.shields.io/badge/MCP-2024--11--05%20→%202025--11--25-6a4ce2)
 ![license](https://img.shields.io/badge/license-MIT-lightgrey)
+[![M8ven Score](https://m8ven.ai/badge/mcp/riz695-legacy-bridge-mcp-44vptt?v=f1c0e807753a6ce84ce30110c7e8b760)](https://m8ven.ai/mcp/riz695-legacy-bridge-mcp-44vptt?s=readme)
 
 Companies want AI agents working on their data, but that data lives in 30-year-old systems: a 1994
 ERP with cryptic tables, COBOL mainframe files, SOAP web services. `legacy-bridge` is a
